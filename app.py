@@ -274,6 +274,14 @@ class Manejador(BaseHTTPRequestHandler):
     def _estatico(self, ruta):
         if ruta in ("", "/"):
             ruta = "/index.html"
+        elif ruta.endswith("/"):
+            ruta += "index.html"          # carpetas como /guia/
+        elif ruta == "/guia":
+            self.send_response(301)
+            self.send_header("Location", "/guia/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         destino = os.path.normpath(os.path.join(WEB, ruta.lstrip("/")))
         if not destino.startswith(WEB + os.sep) or not os.path.isfile(destino):
             return self._error(404, "No encontrado.")

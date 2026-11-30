@@ -16,6 +16,9 @@ Funciona sin internet. Se usa en el navegador, pero todo corre en esta PC: el se
 1. Doble clic en **`iniciar.bat`**. Se abre una ventana negra (el servidor) y el navegador en `http://127.0.0.1:8777/`.
 2. Para salir, usá el botón **Cerrar programa** o cerrá la ventana negra.
 
+## Guía de uso
+- En **Archivo → Programa → Guía de uso** (o en la ayuda F1) se abre una guía paso a paso con capturas, pensada para quien nunca usó el programa. Versión imprimible: `docs/guia/Guia_Editor_Braille.pdf`. El texto fuente está en `docs/guia/guia_editor_braille.md`; la versión web (`web/guia/`) se regenera con `python herramientas/guia_a_html.py`.
+
 ## Actualizar
 - En **Archivo → Actualizar** (Buscar actualizaciones) el programa consulta si hay una versión nueva. Si la hay, pide confirmación, la descarga, verifica su huella SHA256 y se reabre actualizado (solo en el portable; el perfil y la calibración no se tocan). Si corrés desde el código, se actualiza con `git pull`.
 - La versión actual figura en ese diálogo y en la ayuda de atajos (F1).

@@ -4,6 +4,7 @@ a = Analysis(
     ['app.py'],
     pathex=[],
     binaries=[],
+    # 'web' incluye web/guia (la guía de uso con sus imágenes)
     datas=[('web', 'web'), ('perfiles', 'perfiles'), ('motor/preparar_impresora.ps1', 'motor')],
     hiddenimports=['motor.actualizacion', 'motor.impresion', 'motor.instalar_impresora', 'motor.index_v4', 'motor.pdf_io', 'motor.perfil'],
     hookspath=[],

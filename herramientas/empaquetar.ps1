@@ -7,6 +7,8 @@ $raiz = Split-Path -Parent $PSScriptRoot
 Set-Location $raiz
 $version = (Select-String -Path app.py -Pattern '^VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
 Write-Host "Version $version"
+# La guía de uso (web\guia, con sus imágenes) viaja dentro de «web»; se regenera con herramientas\guia_a_html.py.
+if (-not (Test-Path 'web\guia\index.html')) { throw 'Falta web\guia\index.html: corré python herramientas\guia_a_html.py' }
 python -m pip install --quiet pyinstaller pymupdf
 if (Test-Path build) { Remove-Item build -Recurse -Force }
 if (Test-Path 'dist\Editor Braille') { Remove-Item 'dist\Editor Braille' -Recurse -Force }

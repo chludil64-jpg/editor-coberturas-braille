@@ -144,7 +144,7 @@
     }
     // No hay zona libre suficiente: la clave va en una hoja aparte, del mismo tamaño.
     const hoja = App.paginaVacia(p.ancho, p.alto, { nombre: 'Clave de ' + (p.nombre || 'la página ' + (App.ui.pagina + 1)) });
-    const r = construir(hoja, Object.assign({ enPaginaLibre: true }, ctx));
+    const r = construir(p, Object.assign({ enPaginaLibre: true }, ctx));   // las muestras salen de la página original; la hoja nueva está vacía
     hoja.objetos = r.objetos;
     hoja.cuadros = r.cuadros;
     App.doc.paginas.push(hoja);
