@@ -18,6 +18,7 @@
   let arrastre = null;      // estado del gesto en curso
   let vistaPrevia = null;   // puntos de la forma que se está dibujando
   let verticesPendientes = null;
+  let cursorTrazo = null;   // último punto (ya ajustado) del trazo de polilínea/polígono libre
   let medicion = null;      // etiqueta con medidas junto al cursor: {texto, accesible, en:[x,y], a, b}
   let textoCursor = '';
   let cursorMedir = [10, 10], anclaMedir = null, medirConTeclado = false;
@@ -109,12 +110,47 @@
       medición y vértice elegido. Devuelve true si había algo. */
   function cancelarPendiente() {
     const habia = !!verticesPendientes || !!vistaPrevia || !!verticeElegido || !!medicion || !!anclaMedir;
-    verticesPendientes = null; vistaPrevia = null; verticeElegido = null;
+    verticesPendientes = null; vistaPrevia = null; verticeElegido = null; cursorTrazo = null;
     medicion = null; anclaMedir = null; medirConTeclado = false;
     if (habia) dibujar();
     return habia;
   }
   function esHerrVertices() { return App.ui.herramienta === 'polilinea' || App.ui.herramienta === 'poligono'; }
+  // ---- Polígono por forma, enderezado y vista del trazo completo ----
+  const elId = id => document.getElementById(id);
+  const NOMBRES_FORMA = { triangulo: 'Triángulo', cuadrado: 'Cuadrado', rombo: 'Rombo', pentagono: 'Pentágono', hexagono: 'Hexágono', octogono: 'Octógono', estrella: 'Estrella', flecha: 'Flecha' };
+  function formaElegida() { const s = elId('forma-poligono'); return s ? s.value : 'pentagono'; }
+  function esLibre() { return formaElegida() === 'libre'; }
+  function ladosForma() { return Math.max(3, Math.min(12, Math.round(Number(elId('poligono-lados') && elId('poligono-lados').value)) || 5)); }
+  function enderezarActivo() { const c = elId('enderezar-auto'); return !c || c.checked; }
+  /** Punto final de un tramo que sale de `a`: Mayúscula ajusta a múltiplos de 15°; si no, se endereza si queda a menos de 3° del eje. */
+  function ajustarTramo(a, p, ev) {
+    if (!a) return p;
+    if (ev && ev.shiftKey) return Objetos.ajustarAngulo(a, p, 15);
+    return enderezarActivo() ? Objetos.enderezarPunto(a, p, 3) : p;
+  }
+  function objetoPrevio(tipo, v) {
+    const sl = elId('estilo-linea'), sr = elId('estilo-relleno');
+    return Objetos.crearObjeto(tipo, { id: 'previa', vertices: v, cerrado: tipo === 'poligono', linea: sl ? sl.value : 'continua', relleno: sr ? sr.value : 'ninguno' });
+  }
+  function puntosPrevios(tipo, v) { try { return Objetos.objetoAPuntos(objetoPrevio(tipo, v), App.medidas()); } catch (e) { return []; } }
+  /** Vista previa del trazo pendiente: los puntos que se imprimirían con el cursor incluido. */
+  function vistaTrazo(cur) {
+    const t = verticesPendientes; if (!t) return;
+    const pts = t.puntos.slice(); if (cur) pts.push(cur);
+    cursorTrazo = cur || null;
+    vistaPrevia = pts.length >= 2 ? puntosPrevios(t.tipo === 'poligono' && pts.length >= 3 ? 'poligono' : 'polilinea', pts) : pts;
+  }
+  /** Contorno vectorial continuo de lo que se está dibujando (línea fina), o null. */
+  function contornoVivo() {
+    if (arrastre && arrastre.tipo === 'poliforma' && arrastre.vertices) return { v: arrastre.vertices, cerrado: true, marcas: 0 };
+    if (arrastre && arrastre.tipo === 'forma' && arrastre.forma === 'linea' && arrastre.fin) return { v: [arrastre.inicio, arrastre.fin], cerrado: false, marcas: 2 };
+    if (verticesPendientes && verticesPendientes.puntos.length && esHerrVertices() && verticesPendientes.pagina === App.ui.pagina) {
+      const v = verticesPendientes.puntos.slice(); if (cursorTrazo) v.push(cursorTrazo);
+      return { v, cerrado: false, cierre: verticesPendientes.tipo === 'poligono', marcas: verticesPendientes.puntos.length };
+    }
+    return null;
+  }
   function dibujarMedicion() {
     if (medirConTeclado && App.ui.herramienta === 'medir') {
       ctx.strokeStyle = '#a32600'; ctx.lineWidth = 2; ctx.setLineDash([]);
@@ -233,6 +269,14 @@
         ctx.arc(x, y, radio, 0, Math.PI * 2);
       }
       ctx.fill();
+    }
+    const cv = contornoVivo();
+    if (cv && cv.v.length) {
+      ctx.save(); ctx.strokeStyle = '#a32600'; ctx.lineWidth = 1.5; ctx.setLineDash([]); ctx.lineJoin = 'round';
+      ctx.beginPath(); cv.v.forEach((q, i) => i ? ctx.lineTo(aPx(q[0]), aPx(q[1])) : ctx.moveTo(aPx(q[0]), aPx(q[1]))); if (cv.cerrado) ctx.closePath(); ctx.stroke();
+      if (cv.cierre && cv.v.length >= 3) { ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.moveTo(aPx(cv.v.at(-1)[0]), aPx(cv.v.at(-1)[1])); ctx.lineTo(aPx(cv.v[0][0]), aPx(cv.v[0][1])); ctx.stroke(); ctx.globalAlpha = 1; ctx.setLineDash([]); }
+      for (let i = 0; i < Math.min(cv.marcas, cv.v.length); i++) { const q = cv.v[i]; ctx.fillStyle = i === 0 ? '#a32600' : '#fff'; ctx.beginPath(); ctx.arc(aPx(q[0]), aPx(q[1]), i === 0 ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.restore();
     }
     if(lazo?.anclas.length){const pts=puntosLazo().concat(lazo.preview||[]);ctx.strokeStyle='#9b2d00';ctx.lineWidth=3;ctx.setLineDash([]);ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(aPx(q[0]),aPx(q[1])):ctx.moveTo(aPx(q[0]),aPx(q[1])));ctx.stroke();
       // Anclajes: cada clic queda marcado y se puede arrastrar. El primero es cuadrado (clic ahí cierra la forma).
@@ -395,15 +439,20 @@
       App.EditorObjetos.crear('punto',{x:mm[0],y:mm[1]});
       return;
     }
+    if(h==='poligono'&&!esLibre()) {
+      // Polígono por forma: se arrastra y se ve la forma completa (como en Word); al soltar queda elegida.
+      if(verticesPendientes)cancelarPendiente();
+      arrastre={tipo:'poliforma',forma:formaElegida(),lados:ladosForma(),inicio:mm,fin:mm,vertices:null};vistaPrevia=[mm];dibujar();return;
+    }
     if(h==='polilinea'||h==='poligono') {
       if(verticesPendientes&&verticesPendientes.pagina!==App.ui.pagina)cancelarPendiente();
       if(!verticesPendientes){verticesPendientes={tipo:h,puntos:[],pagina:App.ui.pagina};App.anunciar(h==='poligono'?'Polígono iniciado. Cada clic agrega un vértice. Para cerrarlo: clic en el primer punto, doble clic o Enter. Escape cancela.':'Polilínea iniciada. Cada clic agrega un vértice. Para terminar: doble clic, Enter o clic derecho y Terminar. Escape cancela.');}
       else verticesPendientes.tipo=h;
       // Clic sobre el primer punto de un polígono con 3 vértices o más: cierra la forma.
       if(h==='poligono'&&verticesPendientes.puntos.length>=3){const p0=verticesPendientes.puntos[0];if(Math.hypot(p0[0]-mm[0],p0[1]-mm[1])<=Math.max(2,8/escala())){terminarVertices();return;}}
-      const ult=verticesPendientes.puntos.at(-1);
-      if(!ult||Math.hypot(ult[0]-mm[0],ult[1]-mm[1])>0.5)verticesPendientes.puntos.push(mm);
-      vistaPrevia=verticesPendientes.puntos.slice();dibujar();return;
+      const ult=verticesPendientes.puntos.at(-1),q=ult?ajustarTramo(ult,mm,ev):mm;
+      if(!ult||Math.hypot(ult[0]-q[0],ult[1]-q[1])>0.5)verticesPendientes.puntos.push(q);
+      vistaTrazo(null);dibujar();return;
     }
     if (h === 'goma') {
       App.registrar('Borrar con la goma');
@@ -434,7 +483,9 @@
     if (!arrastre && verticesPendientes && verticesPendientes.pagina !== App.ui.pagina) cancelarPendiente();
     if (!arrastre && verticesPendientes && verticesPendientes.puntos.length && esHerrVertices()) {
       const u = verticesPendientes.puntos.at(-1);
-      ponerMedicion(Medir.describir('linea', { a: u, b: mm }), mm, u, mm);
+      const q = ajustarTramo(u, mm, ev);
+      ponerMedicion(Medir.describir('linea', { a: u, b: q }), q, u, q);
+      vistaTrazo(q);
       dibujar();
     }
     if (!arrastre) return;
@@ -481,11 +532,18 @@
       if (Math.hypot(u[0] - mm[0], u[1] - mm[1]) >= 0.3) arrastre.camino.push(mm);
       vistaPrevia = Grilla.muestrearTrayecto(arrastre.camino, pasoDibujo(), false);
       dibujar();
+    } else if (arrastre.tipo === 'poliforma') {
+      const ini = arrastre.inicio, b = ev.shiftKey ? Objetos.cajaCuadrada(ini, mm) : mm;
+      arrastre.fin = b; arrastre.vertices = Objetos.verticesForma(arrastre.forma, ini, b, arrastre.lados);
+      vistaPrevia = puntosPrevios('poligono', arrastre.vertices);
+      ponerMedicion(Medir.describir('caja', { ancho: b[0] - ini[0], alto: b[1] - ini[1] }), mm);
+      dibujar();
     } else if (arrastre.tipo === 'forma') {
-      vistaPrevia = puntosForma(arrastre.forma, arrastre.inicio, mm);
-      const ini = arrastre.inicio;
-      ponerMedicion(arrastre.forma === 'linea' ? Medir.describir('linea', { a: ini, b: mm }) : Medir.describir('caja', { ancho: mm[0] - ini[0], alto: mm[1] - ini[1] }),
-        mm, arrastre.forma === 'linea' ? ini : null, arrastre.forma === 'linea' ? mm : null);
+      const ini = arrastre.inicio, fin = arrastre.forma === 'linea' ? ajustarTramo(ini, mm, ev) : mm;
+      arrastre.fin = fin;
+      vistaPrevia = puntosForma(arrastre.forma, ini, fin);
+      ponerMedicion(arrastre.forma === 'linea' ? Medir.describir('linea', { a: ini, b: fin }) : Medir.describir('caja', { ancho: fin[0] - ini[0], alto: fin[1] - ini[1] }),
+        fin, arrastre.forma === 'linea' ? ini : null, arrastre.forma === 'linea' ? fin : null);
       dibujar();
     }
   });
@@ -512,9 +570,20 @@
       if (a.i === 0 && lazo.anclas.length >= 3) { terminarLazo(true); return; }
       return;
     }
+    if (a.tipo === 'poliforma') {
+      vistaPrevia = null;
+      const b = a.fin || a.inicio;
+      if (!a.vertices || Math.abs(b[0] - a.inicio[0]) < 1 || Math.abs(b[1] - a.inicio[1]) < 1) { dibujar(); App.anunciar('Arrastrá en diagonal para dibujar la forma completa.'); return; }
+      const nombre = a.forma === 'regular' ? `Polígono de ${a.lados} lados` : NOMBRES_FORMA[a.forma] || 'Polígono';
+      App.EditorObjetos.crear('poligono', { nombre, vertices: a.vertices, cerrado: true });
+      if (App.elegirHerramienta) App.elegirHerramienta('seleccionar');
+      App.anunciar(`${nombre} creado y elegido: arrastrá las manijas para cambiar el tamaño o girarlo. ${medidaFinal || ''}`);
+      dibujar();
+      return;
+    }
     if (a.tipo === 'forma') {
       vistaPrevia = null;
-      const b=mm||a.inicio;
+      const b=(a.forma==='linea'&&a.fin)?a.fin:(mm||a.inicio);
       // Sin arrastre no hay forma: evita objetos de 0 mm y pasos de historial inútiles.
       if (Math.hypot(b[0] - a.inicio[0], b[1] - a.inicio[1]) < 0.5) { dibujar(); App.anunciar('Arrastrá para dibujar la forma.'); return; }
       const datos=a.forma==='linea'?{vertices:[a.inicio,b]}:
@@ -705,15 +774,18 @@
     }
   });
   /** Termina el trazo de polilínea/polígono. Con menos vértices de los necesarios no crea nada y avisa. */
-  function terminarVertices(){if(!verticesPendientes)return false;const v=verticesPendientes;
+  function terminarVertices(volver){if(!verticesPendientes)return false;const v=verticesPendientes;
     if(v.pagina!==App.ui.pagina){cancelarPendiente();return false;}
     const minimo=v.tipo==='poligono'?3:2;
     if(v.puntos.length<minimo){App.anunciar(`Faltan vértices: hacen falta al menos ${minimo} para ${v.tipo==='poligono'?'el polígono':'la polilínea'}. Seguí con clics o Escape cancela.`);return false;}
-    verticesPendientes=null;vistaPrevia=null;medicion=null;
-    App.EditorObjetos.crear(v.tipo,{vertices:v.puntos,cerrado:v.tipo==='poligono'});dibujar();return true;}
+    verticesPendientes=null;vistaPrevia=null;medicion=null;cursorTrazo=null;
+    App.EditorObjetos.crear(v.tipo,{vertices:v.puntos,cerrado:v.tipo==='poligono'});
+    // Queda elegida, con manijas para cambiar el tamaño: se vuelve a «Elegir y mover».
+    if(volver!==false&&App.elegirHerramienta)App.elegirHerramienta('seleccionar');
+    dibujar();return true;}
   /** Antes de guardar: termina el trazo pendiente si ya tiene vértices suficientes; si no, lo descarta. */
   function resolverPendiente(){if(!verticesPendientes)return false;const v=verticesPendientes,minimo=v.tipo==='poligono'?3:2;
-    if(v.pagina===App.ui.pagina&&v.puntos.length>=minimo)return terminarVertices();cancelarPendiente();return false;}
+    if(v.pagina===App.ui.pagina&&v.puntos.length>=minimo)return terminarVertices(false);cancelarPendiente();return false;}
   function deshacerVertice(){if(!verticesPendientes)return;verticesPendientes.puntos.pop();
     if(!verticesPendientes.puntos.length){cancelarPendiente();App.anunciar('Trazo cancelado.');return;}
     vistaPrevia=verticesPendientes.puntos.slice();medicion=null;App.anunciar(`Vértice borrado. Quedan ${verticesPendientes.puntos.length}.`);dibujar();}
@@ -747,6 +819,8 @@
   lienzo.addEventListener('dblclick',ev=>{if(App.ui.herramienta==='lazo'){terminarLazo();return;}if(App.ui.herramienta==='editar-vertices'){const mm=posicion(ev),hit=lineaCercana(mm);if(hit){App.registrar('Agregar vértice');App.EditorObjetos.reemplazar(hit.o.id,Objetos.agregarVertice(hit.o,hit.i,mm));App.cambio('objetos');App.anunciar('Vértice agregado.');}return;}terminarVertices();});
 
   window.addEventListener('pointerup', () => { if (arrastre) terminar(null); });
+  // Cambiar la forma del polígono a mitad de un trazo libre lo cancela.
+  if (elId('forma-poligono')) elId('forma-poligono').addEventListener('change', () => { cancelarPendiente(); });
 
   function ajustarZoom() {
     const p = App.pagina();

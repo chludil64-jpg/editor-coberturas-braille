@@ -586,25 +586,49 @@ El panel de la derecha, **Opciones de la herramienta**, cambia según la herrami
 2. Para línea, rectángulo y elipse: apretá en el punto de inicio, arrastrá y soltá en el final.
 3. Para **Punto**: hacé un clic donde va el punto.
 
-### Polilínea y polígono
+### Polígono (formas completas)
 
-La **polilínea** es una línea con muchos vértices. El **polígono** es lo mismo, pero se cierra solo.
+Con **Polígono** dibujás una forma entera, como en Word: arrastrás y ves toda la forma antes de soltar.
 
-1. Elegí **Polilínea** o **Polígono**.
-2. Hacé un clic en cada vértice (cada esquina). Mientras movés el mouse, ves una medida con el largo y el ángulo del tramo.
+1. Elegí **Polígono**.
+2. En **Opciones de la herramienta**, elegí la **Forma**: triángulo, cuadrado, rombo, pentágono, hexágono, octógono, polígono regular (con la cantidad de **Lados**, de 3 a 12), estrella de 5 puntas o flecha.
+3. Apretá en una esquina de la hoja, arrastrá y soltá. Mientras arrastrás ves el contorno completo (línea fina) y los puntos que se van a imprimir.
+4. Con **Mayúscula** la forma mantiene la proporción (queda regular).
+5. Al soltar, la forma queda elegida con sus **manijas**: arrastrá una esquina para cambiar el tamaño, la manija de arriba para girarla, o el interior para moverla.
+
+![Hexágono mientras se arrastra: contorno fino continuo y los puntos que se imprimirán.](img/poligono_forma.png)
+*Figura 30. Un hexágono mientras se dibuja.*
+
+Si preferís ir punto por punto, elegí la forma **Libre (punto por punto)**.
+
+### Polilínea y polígono libre
+
+La **polilínea** es una línea con muchos vértices. El **polígono libre** es lo mismo, pero se cierra solo.
+
+1. Elegí **Polilínea** (o **Polígono** con la forma **Libre**).
+2. Hacé un clic en cada vértice (cada esquina). Mientras movés el mouse ves el trazo completo como una línea fina desde el primer vértice hasta el cursor, con los vértices marcados, los puntos que se imprimirán y una medida con el largo y el ángulo del tramo.
 3. Para **terminar**, elegí una forma:
    - **Doble clic** en el último punto.
    - Apretar **Enter**.
    - **Clic derecho** y elegir **Terminar polilínea**.
    - En el polígono también cierra un clic sobre el primer punto.
-4. Para **cancelar** todo el trazo, apretá **Escape** (o clic derecho → **Cancelar trazo**).
-5. Para sacar solo el último vértice, clic derecho → **Deshacer último vértice**.
+4. Al terminar queda elegida, con manijas para cambiar el tamaño, girarla o moverla.
+5. Para **cancelar** todo el trazo, apretá **Escape** (o clic derecho → **Cancelar trazo**).
+6. Para sacar solo el último vértice, clic derecho → **Deshacer último vértice**.
+
+### Líneas rectas: que no se vean «escalonadas»
+
+En la grilla de la impresora, una línea apenas inclinada se dibuja con saltos de una columna, y parece cortada. Para evitarlo:
+
+- Con **Línea**, **Polilínea** o **Polígono libre**, un tramo que queda a menos de 3° de la horizontal o la vertical **se endereza solo**. Se puede desactivar en **Opciones de la herramienta → Enderezar líneas casi rectas**.
+- Con **Mayúscula** apretada, el ángulo se ajusta a múltiplos de 15°.
+- Para un objeto que ya existe: elegilo y apretá **Enderezar** (en **Propiedades → Transformar**, o en el menú de clic derecho). Endereza los tramos a menos de 5° de la horizontal o la vertical, en un solo paso que se puede deshacer.
 
 ![Polilínea en construcción con una etiqueta oscura que indica el largo del tramo en milímetros y el ángulo.](img/polilinea_medida.png)
-*Figura 30. Una polilínea mientras se dibuja, con la medida del tramo.*
+*Figura 31. Una polilínea mientras se dibuja: trazo completo, vértices marcados y medida del tramo.*
 
 ![Menú de clic derecho durante el trazo con las opciones Terminar polilínea, Deshacer último vértice y Cancelar trazo.](img/menu_trazo.png)
-*Figura 31. El menú de clic derecho durante el trazo.*
+*Figura 32. El menú de clic derecho durante el trazo.*
 
 > **Ojo:** si abriste el menú de clic derecho y apretás Escape, se cierra el menú pero el trazo sigue. Apretá Escape otra vez para cancelarlo.
 
@@ -631,10 +655,10 @@ Antes, cargá la imagen: **Insertar → Imagen de referencia** (capítulo 7).
 7. **Escape** cancela todo el lazo.
 
 ![Lazo magnético en uso sobre un mapa de referencia: el trazo rojo sigue la costa gris y hay varios puntos ya fijados.](img/lazo_en_uso.png)
-*Figura 32. El lazo magnético siguiendo la costa.*
+*Figura 33. El lazo magnético siguiendo la costa.*
 
 ![Mapa con la costa ya trazada con puntos rojos y el panel Propiedades con el nombre Costa.](img/lazo_final.png)
-*Figura 33. El lazo ya cerrado. El elemento se llama «Costa».*
+*Figura 34. El lazo ya cerrado. El elemento se llama «Costa».*
 
 En el panel de la herramienta podés ajustar:
 
@@ -644,7 +668,7 @@ En el panel de la herramienta podés ajustar:
 - **Simpl.** (simplificación): cuánto alisa el trazo.
 
 ![Panel de opciones del lazo magnético con el significado, el imán, la intensidad, el radio y la simplificación.](img/panel_lazo.png)
-*Figura 34. El panel del lazo magnético.*
+*Figura 35. El panel del lazo magnético.*
 
 > **Consejo:** si el mapa tiene bordes muy finos, subí el radio. Si el trazo sale con muchos zigzags, subí la simplificación.
 
@@ -658,7 +682,7 @@ Mide distancias en milímetros. **No crea nada.**
 4. El mensaje de abajo, y el lector de pantalla, leen el largo y los desplazamientos horizontal y vertical.
 
 ![Medición en la hoja: una línea punteada roja entre dos puntos con una etiqueta que dice 76,2 mm y 336,8 grados.](img/medir.png)
-*Figura 35. Midiendo una distancia.*
+*Figura 36. Midiendo una distancia.*
 
 Con el teclado: las flechas mueven el cursor, **Enter** fija el primer punto y el segundo.
 
@@ -674,7 +698,7 @@ Mueve, agrega o borra las esquinas de una línea o polígono ya dibujado.
 6. Con el teclado: **Tab** elige el vértice siguiente, las flechas lo mueven y **Insertar** (o +) agrega uno después.
 
 ![Línea con vértices en edición: el vértice elegido se ve más grande y la barra de estado dice Vértice 3 de 4.](img/editar_vertices.png)
-*Figura 36. Editando los vértices de una línea.*
+*Figura 37. Editando los vértices de una línea.*
 
 ### Borrar línea
 
@@ -726,7 +750,7 @@ En el panel **Opciones de la herramienta** hay dos opciones para que el dibujo n
 **Para qué sirve:** cambiar cómo se ve la hoja, sin cambiar lo que se imprime.
 
 ![Cinta de Ver con la opacidad del fondo, la vista, marcar texto en tinta y las capas visibles.](img/cinta_ver.png)
-*Figura 37. La pestaña Ver.*
+*Figura 38. La pestaña Ver.*
 
 ### Fondo y marcas
 
@@ -735,7 +759,7 @@ En el panel **Opciones de la herramienta** hay dos opciones para que el dibujo n
 - **Marcar texto en tinta:** resalta los textos del PDF.
 
 ![Hoja en la vista Solo puntos: se ve únicamente el braille y los dibujos, sin el PDF de fondo.](img/vista_solo_puntos.png)
-*Figura 38. La vista «Solo puntos».*
+*Figura 39. La vista «Solo puntos».*
 
 ### Capas visibles
 
@@ -750,7 +774,7 @@ En la barra de arriba de la hoja: **−** aleja, **+** acerca, y **Ajustar** enc
 **Para qué sirve:** preparar la impresora, calibrarla e imprimir.
 
 ![Cinta de Impresora con los grupos Imprimir, Configuración y Pruebas.](img/cinta_impresora.png)
-*Figura 39. La pestaña Impresora.*
+*Figura 40. La pestaña Impresora.*
 
 ### Preparar impresora
 
@@ -784,7 +808,7 @@ Se imprime la **página que estás viendo**. Para imprimir otra, cambiala arriba
 El perfil guarda cómo entra la hoja y los ajustes finos de la impresora. Casi siempre lo dejás como está.
 
 ![Ventana Perfil de impresora con las secciones Carga de la hoja, Márgenes no imprimibles, Braille y puntos, Formato de salida e Impresora.](img/dlg_perfil.png)
-*Figura 40. La ventana del perfil de impresora.*
+*Figura 41. La ventana del perfil de impresora.*
 
 Datos importantes:
 
@@ -799,7 +823,7 @@ Datos importantes:
 Si el braille sale corrido, hay que calibrar.
 
 ![Ventana Calibración con los pasos para medir la hoja impresa y los campos de distancias.](img/dlg_calibracion.png)
-*Figura 41. La ventana de calibración.*
+*Figura 42. La ventana de calibración.*
 
 1. En **Impresora**, hacé clic en **Calibración…**.
 2. Tocá **Imprimir la hoja…** (o **Descargar hoja .ibe**). Imprimila en **papel**.
@@ -818,7 +842,7 @@ Crea una página nueva con **todos los estilos** para que los imprimas y los sie
 4. Anotá qué estilos se distinguen y a qué distancia.
 
 ![Hoja de prueba de texturas con pares de líneas, cuatro rellenos y rótulos braille.](img/hoja_texturas.png)
-*Figura 42. La hoja de prueba de texturas.*
+*Figura 43. La hoja de prueba de texturas.*
 
 > **Consejo:** hacela imprimir a alguien que lea braille. Sus dedos son la mejor prueba.
 
@@ -840,7 +864,7 @@ El programa puede buscar versiones nuevas.
 4. Tu perfil y tu calibración no se tocan.
 
 ![Ventana Buscar actualizaciones que dice Ya tenés la última versión (2.0.3).](img/dlg_actualizar.png)
-*Figura 43. La ventana de actualizaciones.*
+*Figura 44. La ventana de actualizaciones.*
 
 Si la carpeta del programa no se puede modificar (por ejemplo, está en «Archivos de programa»), descargá el `.zip` nuevo y reemplazá la carpeta a mano. Se necesita internet solo para esto.
 
@@ -849,7 +873,7 @@ Si la carpeta del programa no se puede modificar (por ejemplo, está en «Archiv
 Apretá **F1** (o el botón **Atajos**). Se abre la lista de atajos y la versión del programa.
 
 ![Ventana Atajos de teclado con la tabla de atajos, un enlace a la Guía de uso y otro para enviar un comentario.](img/dlg_atajos.png)
-*Figura 44. La ayuda de atajos (F1).*
+*Figura 45. La ayuda de atajos (F1).*
 
 ### Comentarios
 
@@ -860,7 +884,7 @@ Si tenés una sugerencia o encontraste un error, escribinos.
 3. Si tu computadora no tiene programa de correo, tocá **Copiar dirección** y escribí desde donde quieras: **cienciachubut@gmail.com**.
 
 ![Ventana Envianos tu comentario con la dirección de correo y los botones Escribir correo, Copiar dirección y Cerrar.](img/dlg_comentario.png)
-*Figura 45. La ventana para enviar un comentario.*
+*Figura 46. La ventana para enviar un comentario.*
 
 ## 13. Trabajar con el teclado y el lector de pantalla
 
@@ -875,7 +899,7 @@ El programa está pensado para usarse con teclado y con lector de pantalla.
 - **Páginas y elementos** es una lista de todo lo que hay en la hoja. Es la alternativa en texto al dibujo: ahí podés elegir, renombrar y borrar.
 
 ![Panel Páginas y elementos con las capas Referencia, Dibujo, Rótulos y Claves y la lista de elementos de la página, cada uno con su botón Renombrar.](img/panel_elementos.png)
-*Figura 46. El panel «Páginas y elementos», la lista en texto de todo lo que hay en la hoja.*
+*Figura 47. El panel «Páginas y elementos», la lista en texto de todo lo que hay en la hoja.*
 
 ### Atajos principales
 
@@ -889,7 +913,8 @@ El programa está pensado para usarse con teclado y con lector de pantalla.
 - Flechas: mover el elemento un paso de grilla. Con Mayús, cinco pasos.
 - **Av Pág** / **Re Pág:** elegir el elemento siguiente o anterior.
 - **Supr:** borrar. **Escape:** cancelar o soltar.
-- **Enter** o doble clic: terminar la polilínea o cerrar el polígono.
+- **Enter** o doble clic: terminar la polilínea o cerrar el polígono libre.
+- **Mayúscula** al dibujar: ángulos de 15° (línea, polilínea, polígono libre) o proporción (polígono por forma).
 - **Tecla de menú** o [[Mayús+F10]]: abrir el menú de acciones del elemento (es el clic derecho).
 - [[F1]] o **?**: la ayuda de atajos.
 

@@ -110,6 +110,7 @@
     $('obj-ancho').disabled=!!c||o.tipo==='puntos'||o.tipo==='punto';$('obj-alto').disabled=!!c||o.tipo==='puntos'||o.tipo==='punto';
     for(const id of ['obj-proporcion','obj-girar90','obj-voltear-h','obj-voltear-v','obj-restablecer'])$(id).disabled=!!c;
     $('obj-restablecer').disabled=!!c||!['imagen','referencia'].includes(o.tipo);
+    $('obj-enderezar').disabled=!!c||!elegidos().map(buscar).some(q=>q&&['linea','polilinea','poligono','rectangulo','elipse'].includes(q.tipo));
     $('obj-ref-opacidad-label').hidden=!o||o.tipo!=='referencia';if(o?.tipo==='referencia')$('obj-ref-opacidad').value=Math.round((o.opacidad??.5)*100);
     for(const k of ['rotacion','linea','relleno','capa'])$(campos[k]).disabled=!!c;
   }
@@ -136,6 +137,16 @@
     else n[k]=valor;
     reemplazar(o.id,n);App.cambio('objetos');App.anunciar(`${o.nombre}: ${k} actualizado.`);
   }));
+  /** Endereza los tramos que estén a menos de 5° de horizontal o vertical en los objetos elegidos (un solo paso de deshacer). */
+  function enderezarSeleccion(){
+    const a=elegidos().map(buscar).filter(o=>o&&!o.bloqueado);if(!a.length){App.anunciar('Primero elegí un elemento.');return;}
+    const rs=a.map(o=>({o,r:O.enderezar(o,5)})).filter(x=>x.r.cambios);
+    if(!rs.length){App.anunciar('No hay tramos casi rectos para enderezar (se enderezan los que están a menos de 5° de horizontal o vertical).');return;}
+    App.registrar('Enderezar');rs.forEach(x=>reemplazar(x.o.id,x.r.objeto));App.cambio('objetos');
+    App.anunciar(`Enderezado: ${rs.reduce((t,x)=>t+x.r.cambios,0)} tramo(s) en ${rs.length} objeto(s).`);
+  }
+  $('obj-enderezar').addEventListener('click',enderezarSeleccion);
+  if($('menu-enderezar'))$('menu-enderezar').addEventListener('click',enderezarSeleccion);
   $('obj-girar90').addEventListener('click',()=>transformarSeleccion('rotar',90));
   for(const [id,eje] of [['obj-voltear-h','horizontal'],['obj-voltear-v','vertical']])$(id).addEventListener('click',()=>{
     const a=elegidos().map(buscar).filter(o=>o&&!o.bloqueado);if(!a.length)return;
@@ -161,7 +172,7 @@
       ctx.fillStyle='#111';for(const p of pts){ctx.beginPath();ctx.arc(p[0],p[1],0.6,0,Math.PI*2);ctx.fill();}
     }
   }
-  App.EditorObjetos={crear,seleccionar,operar,alinear,buscar,reemplazar,transformarSeleccion};
+  App.EditorObjetos={crear,seleccionar,operar,alinear,buscar,reemplazar,transformarSeleccion,enderezarSeleccion};
   document.addEventListener('keydown',ev=>{
     if(App.atajosBloqueados(ev)||ev.target.id==='lienzo')return;
     if(ev.key==='Delete'){operar('borrar');ev.preventDefault();}

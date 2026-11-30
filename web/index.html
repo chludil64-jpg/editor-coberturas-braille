@@ -99,7 +99,7 @@
       <canvas id="lienzo" tabindex="0" role="application" aria-roledescription="lienzo de dibujo"
         aria-label="Lienzo de la página"
         aria-describedby="ayuda-lienzo"></canvas>
-      <p id="ayuda-lienzo" class="solo-lector">Con un elemento elegido: las flechas lo mueven un paso de grilla; Mayúscula más flecha mueve cinco pasos; Suprimir lo borra; Av Pág y Re Pág cambian de elemento; Escape lo suelta. Con Polilínea o Polígono: cada clic agrega un vértice; Enter o doble clic termina el trazo (el polígono también se cierra con un clic en el primer punto); clic derecho abre el menú con Terminar; Escape cancela el trazo. Con la herramienta Editar vértices: Tab y Mayúscula Tab eligen el vértice, las flechas lo mueven, Insertar o más agrega un vértice después, Suprimir lo borra. La lista de páginas y elementos es la alternativa textual. F1 abre la ayuda de atajos.</p>
+      <p id="ayuda-lienzo" class="solo-lector">Con un elemento elegido: las flechas lo mueven un paso de grilla; Mayúscula más flecha mueve cinco pasos; Suprimir lo borra; Av Pág y Re Pág cambian de elemento; Escape lo suelta. Con Polígono: arrastrá sobre la hoja para dibujar la forma elegida en las opciones de la herramienta; al soltar queda elegida, con manijas para cambiar el tamaño. Con Polilínea o con Polígono en modo Libre: cada clic agrega un vértice y se ve el trazo completo; Mayúscula ajusta el ángulo de a 15 grados y los tramos casi rectos se enderezan solos; Enter o doble clic termina el trazo (el polígono también se cierra con un clic en el primer punto); clic derecho abre el menú con Terminar; Escape cancela el trazo. Con la herramienta Editar vértices: Tab y Mayúscula Tab eligen el vértice, las flechas lo mueven, Insertar o más agrega un vértice después, Suprimir lo borra. La lista de páginas y elementos es la alternativa textual. F1 abre la ayuda de atajos.</p>
     </div>
     <p id="estado-lienzo" class="estado"></p>
     <p id="estado-guardado" class="estado"></p>
@@ -137,6 +137,9 @@
         <label class="campo-pref" title="Paso entre puntos"><span class="pref" aria-hidden="true">Paso</span><span class="solo-lector">Paso entre puntos (mm)</span><input type="number" id="paso-dibujo" step="0.1" min="1" value="2"><span class="suf" aria-hidden="true">mm</span></label>
         <label class="campo-pref" title="Radio de la goma"><span class="pref" data-icono="eraser" aria-hidden="true"></span><span class="solo-lector">Radio de la goma (mm)</span><input type="number" id="radio-goma" step="0.5" min="0.5" value="2"><span class="suf" aria-hidden="true">mm</span></label>
       </div>
+      <div class="fila"><label>Forma <select id="forma-poligono"><option value="triangulo">Triángulo</option><option value="cuadrado">Cuadrado</option><option value="rombo">Rombo</option><option value="pentagono" selected>Pentágono</option><option value="hexagono">Hexágono</option><option value="octogono">Octógono</option><option value="regular">Polígono regular (elegir lados)</option><option value="estrella">Estrella (5 puntas)</option><option value="flecha">Flecha</option><option value="libre">Libre (punto por punto)</option></select></label></div>
+      <div class="fila"><label class="campo-pref" title="Cantidad de lados"><span class="pref" aria-hidden="true">Lados</span><span class="solo-lector">Cantidad de lados (de 3 a 12)</span><input type="number" id="poligono-lados" min="3" max="12" step="1" value="5"></label></div>
+      <div class="fila"><label><input type="checkbox" id="enderezar-auto" checked> Enderezar líneas casi rectas</label></div>
       <div class="fila">
         <label><input type="checkbox" id="separar-dibujo" checked> Separar el dibujo del braille</label>
         <label class="campo-pref" title="Separación entre el dibujo y el braille"><span class="pref" aria-hidden="true">a</span><span class="solo-lector">Separación (mm)</span><input type="number" id="separacion-dibujo" step="0.5" min="0" value="3"><span class="suf" aria-hidden="true">mm</span></label>
@@ -202,6 +205,7 @@
         <button type="button" id="obj-voltear-v" class="icono-solo" data-icono="flip-vertical-2" title="Voltear vertical" aria-label="Voltear vertical"></button>
         <button type="button" id="obj-restablecer" class="icono-solo" data-icono="rotate-ccw" title="Restablecer tamaño original" aria-label="Restablecer tamaño original"></button>
         <button type="button" id="btn-unir-prop" class="icono-solo" data-icono="link-2" title="Unir dos líneas seleccionadas" aria-label="Unir dos líneas seleccionadas"></button>
+        <button type="button" id="obj-enderezar" class="icono-solo" data-icono="move-horizontal" title="Enderezar tramos casi rectos (menos de 5° de horizontal o vertical)" aria-label="Enderezar líneas casi rectas"></button>
       </div>
       <h4 class="insp-titulo">Línea</h4>
       <select id="obj-linea" data-segmentado="muestras" data-patron="linea" data-rotulo-grupo="Línea"><option value="continua" title="Continua">continua</option><option value="punteada" title="Punteada">punteada</option><option value="rayada" title="Rayada">rayada</option><option value="puntoraya" title="Punto y raya">puntoraya</option><option value="ninguna" title="Ninguna">ninguna</option></select>
@@ -615,6 +619,8 @@
         <tr><th scope="row">Insertar o +</th><td>Con Editar vértices: agregar un vértice después del elegido</td></tr>
         <tr><th scope="row">Supr</th><td>Borrar el elemento o el vértice elegido</td></tr>
         <tr><th scope="row">Enter / doble clic (lienzo)</th><td>Terminar la polilínea o cerrar el polígono que se está dibujando</td></tr>
+        <tr><th scope="row">Mayúscula (al dibujar)</th><td>Línea, polilínea y polígono libre: ajusta el ángulo a múltiplos de 15°. Polígono por forma: mantiene la proporción</td></tr>
+        <tr><th scope="row">Enderezar</th><td>Botón en Propiedades (Transformar) o en el menú de clic derecho: endereza los tramos a menos de 5° de horizontal o vertical</td></tr>
         <tr><th scope="row">Escape</th><td>Cancelar el trazo que se está dibujando; si no hay trazo, soltar el elemento o volver a Elegir y mover</td></tr>
         <tr><th scope="row">Tecla de menú o Mayús+F10</th><td>Menú de acciones del elemento</td></tr>
         <tr><th scope="row">F1 o ?</th><td>Esta ayuda</td></tr>
@@ -714,6 +720,7 @@
   <button type="button" role="menuitem" tabindex="-1" data-accion="desagrupar">Desagrupar</button>
   <button type="button" role="menuitem" tabindex="-1" data-accion="duplicar">Duplicar</button>
   <button type="button" role="menuitem" tabindex="-1" data-accion="borrar">Borrar</button>
+  <button type="button" role="menuitem" tabindex="-1" id="menu-enderezar">Enderezar líneas casi rectas</button>
   <div role="separator" class="menu-separador"></div>
   <div class="menu-sub" role="group" aria-label="Alinear">
     <span class="menu-titulo" aria-hidden="true">Alinear</span>

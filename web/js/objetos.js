@@ -304,6 +304,78 @@
     }
     return (o.borrados||[]).length?salida.filter(p=>!o.borrados.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<=q[2])):salida;
   }
-  const api={ LINEAS,RELLENOS,CAPAS,crearObjeto,migrarTrazos,mover,escalar,rotar,voltear,transformar,centroConjunto,aplicarEstilo,valorComun,esCerrado,caja,centro,geometria,objetoAPuntos,pasos,editarVertice,agregarVertice,quitarVertice,cortarLinea,borrarTramo,unirLineas,distanciaSegmento };
+
+  /* ---- Formas por arrastre y enderezado ---- */
+  /** Vértices de una forma dentro de la caja a-b (la forma llena la caja, como en Word).
+      forma: triangulo, cuadrado, rombo, regular (usa `lados`), pentagono, hexagono, octogono, estrella, flecha. */
+  const LADOS_FORMA={triangulo:3,pentagono:5,hexagono:6,octogono:8};
+  function unidadForma(forma,lados){
+    const reg=(n,fase)=>{const a=[];for(let i=0;i<n;i++){const t=fase+i*2*Math.PI/n;a.push([Math.cos(t),Math.sin(t)]);}return a;};
+    if(forma==='cuadrado')return [[0,0],[1,0],[1,1],[0,1]];
+    if(forma==='rombo')return [[.5,0],[1,.5],[.5,1],[0,.5]];
+    if(forma==='estrella'){const a=[];for(let i=0;i<10;i++){const t=-Math.PI/2+i*Math.PI/5,r=i%2?0.382:1;a.push([r*Math.cos(t),r*Math.sin(t)]);}return a;}
+    if(forma==='flecha')return [[0,.3],[.6,.3],[.6,0],[1,.5],[.6,1],[.6,.7],[0,.7]];
+    const n=LADOS_FORMA[forma]||Math.max(3,Math.min(12,Math.round(Number(lados))||5));
+    return reg(n,-Math.PI/2);
+  }
+  function verticesForma(forma,a,b,lados){
+    const u=unidadForma(forma,lados);
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    for(const q of u){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);}
+    const bx=Math.min(a[0],b[0]),by=Math.min(a[1],b[1]),bw=Math.abs(b[0]-a[0]),bh=Math.abs(b[1]-a[1]);
+    return u.map(q=>[red(bx+(q[0]-x0)/((x1-x0)||1)*bw),red(by+(q[1]-y0)/((y1-y0)||1)*bh)]);
+  }
+  /** Con Shift: la caja se vuelve cuadrada (conserva el signo del arrastre). */
+  function cajaCuadrada(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.max(Math.abs(dx),Math.abs(dy));return [a[0]+(dx<0?-m:m),a[1]+(dy<0?-m:m)];}
+  /** Ajusta p para que el tramo a-p tenga un ángulo múltiplo de `paso` grados (mismo largo). */
+  function ajustarAngulo(a,p,paso){
+    const dx=p[0]-a[0],dy=p[1]-a[1],l=Math.hypot(dx,dy);if(!l)return [p[0],p[1]];
+    const t=Math.round(Math.atan2(dy,dx)/(paso*Math.PI/180))*paso*Math.PI/180;
+    const cx=Math.cos(t),cy=Math.sin(t);
+    return [red(a[0]+(Math.abs(cx)<1e-9?0:cx)*l),red(a[1]+(Math.abs(cy)<1e-9?0:cy)*l)];
+  }
+  /** Si el tramo a-p queda a menos de `umbral` grados de horizontal o vertical, lo endereza (se mueve p). */
+  function enderezarPunto(a,p,umbral){
+    const dx=p[0]-a[0],dy=p[1]-a[1];if(!dx&&!dy)return [p[0],p[1]];
+    const ang=Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI;
+    if(ang>0&&ang<umbral)return [p[0],a[1]];
+    if(ang<90&&90-ang<umbral)return [a[0],p[1]];
+    return [p[0],p[1]];
+  }
+  /** Endereza los tramos de una lista de vértices que estén a menos de `umbral` grados de horizontal o vertical.
+      Devuelve {vertices, cambios}. No mueve un vértice ya fijado por un tramo anterior en el mismo eje. */
+  function enderezarVertices(v,umbral,cerrado){
+    const w=v.map(q=>[q[0],q[1]]),n=w.length,fx=new Array(n).fill(false),fy=new Array(n).fill(false);let cambios=0;
+    const tramos=[];for(let i=0;i<n-1;i++)tramos.push([i,i+1]);if(cerrado&&n>2)tramos.push([0,n-1]);
+    for(const [i,j] of tramos){   // i es el ancla y j el que se mueve (en el cierre, el último vértice)
+      const dx=w[j][0]-w[i][0],dy=w[j][1]-w[i][1];if(!dx&&!dy)continue;
+      const ang=Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI;
+      const hor=ang>0&&ang<umbral,ver=ang<90&&90-ang<umbral;
+      if(hor){
+        if(!fy[j]){w[j][1]=w[i][1];cambios++;}else if(!fy[i]){w[i][1]=w[j][1];cambios++;}else continue;
+        fy[i]=fy[j]=true;
+      }else if(ver){
+        if(!fx[j]){w[j][0]=w[i][0];cambios++;}else if(!fx[i]){w[i][0]=w[j][0];cambios++;}else continue;
+        fx[i]=fx[j]=true;
+      }
+    }
+    return {vertices:w.map(q=>[red(q[0]),red(q[1])]),cambios};
+  }
+  /** Endereza un objeto: tramos de línea/polilínea/polígono; giro casi recto de rectángulo/elipse.
+      Devuelve {objeto, cambios}: objeto es una copia y cambios vale 0 si no había nada que enderezar. */
+  function enderezar(o,umbral){
+    const n=copiar(o);
+    if(['linea','polilinea','poligono'].includes(o.tipo)){
+      const r=enderezarVertices(geometria(o),umbral,o.tipo==='poligono'||!!o.cerrado);
+      if(!r.cambios)return {objeto:n,cambios:0};
+      n.vertices=r.vertices;n.rotacion=0;return {objeto:n,cambios:r.cambios};
+    }
+    if(['rectangulo','elipse'].includes(o.tipo)){
+      const rot=((o.rotacion||0)%360+360)%360,m=Math.round(rot/90)*90,d=Math.abs(rot-m);
+      if(d>0&&d<umbral){n.rotacion=m%360;return {objeto:n,cambios:1};}
+    }
+    return {objeto:n,cambios:0};
+  }
+  const api={ verticesForma,cajaCuadrada,ajustarAngulo,enderezarPunto,enderezarVertices,enderezar,LADOS_FORMA,LINEAS,RELLENOS,CAPAS,crearObjeto,migrarTrazos,mover,escalar,rotar,voltear,transformar,centroConjunto,aplicarEstilo,valorComun,esCerrado,caja,centro,geometria,objetoAPuntos,pasos,editarVertice,agregarVertice,quitarVertice,cortarLinea,borrarTramo,unirLineas,distanciaSegmento };
   if(typeof module!=='undefined'&&module.exports) module.exports=api; else raiz.Objetos=api;
 })(typeof self!=='undefined'?self:this);
