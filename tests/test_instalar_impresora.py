@@ -52,6 +52,22 @@ class Deteccion(unittest.TestCase):
         self.assertEqual(d["estado"], "lista")
         self.assertEqual(len(d["otras_colas"]), 1)
 
+    def test_everest_v3_se_detecta_y_muestra_el_nombre_de_windows(self):
+        # La V3 se anuncia como USBPRINT\Index_Braille_* (VID_1868) igual que la V4.
+        v3 = {"nombre": "Index Braille ABIndex Everest-D V3", "estado": "OK",
+              "instancia": "USBPRINT\\INDEX_BRAILLE_ABEVER6022\\7&1", "padre": "USB\\VID_1868&PID_0001\\1", "puerto": "USB002"}
+        d = ip.parsear_deteccion(salida([v3], [OTRA]))
+        self.assertEqual(d["estado"], "falta_cola")
+        self.assertEqual(d["dispositivos"][0]["nombre"], "Index Braille ABIndex Everest-D V3")
+        self.assertEqual(ip.puerto_para_preparar(d), "USB002")
+        cola_v3 = {"nombre": "Index Everest-D V3", "driver": "Generic / Text Only", "puerto": "USB002", "datatype": "RAW"}
+        d = ip.parsear_deteccion(salida([v3], [cola_v3]))
+        self.assertEqual(d["estado"], "lista")
+
+    def test_guion_de_deteccion_acepta_cualquier_index_braille_o_vid_1868(self):
+        self.assertIn("INDEX_BRAILLE", ip.GUION_DETECTAR)
+        self.assertIn("VID_1868", ip.GUION_DETECTAR)
+
     def test_powershell_un_solo_elemento_no_es_lista(self):
         # ConvertTo-Json devuelve objetos sueltos cuando hay uno solo.
         txt = json.dumps({"dispositivos": DISP_OK, "colas": COLA_V4})

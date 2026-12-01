@@ -131,6 +131,23 @@ class TestPerfil(unittest.TestCase):
         self.assertAlmostEqual(pts[0][0], 288.5)
         self.assertAlmostEqual(pts[0][1], 101.0)
 
+    def test_modelo_v3_v4_v5_y_perfiles_viejos(self):
+        # Perfil viejo (sin «modelo»): se deduce del codificador y no se rompe.
+        viejo = perfil.completar({"codificador": "grilla", "nombre": "Index Everest-D V4"})
+        self.assertEqual(viejo["modelo"], "everest_v4")
+        self.assertEqual(perfil.completar({"codificador": "punto_libre"})["modelo"], "index_v5")
+        self.assertEqual(perfil.completar({})["modelo"], "everest_v4")
+        # V3 y V4 comparten formato; V5 usa otro; el nombre sigue al modelo.
+        v3 = perfil.validar(perfil.completar({"modelo": "everest_v3"}))
+        self.assertEqual((v3["codificador"], v3["nombre"]), ("grilla", "Index Everest-D V3"))
+        v5 = perfil.validar(perfil.completar({"modelo": "index_v5", "codificador": "grilla"}))
+        self.assertEqual(v5["codificador"], "punto_libre")
+        with self.assertRaises(ValueError):
+            perfil.validar(perfil.completar({"modelo": "otra"}))
+        self.assertEqual(perfil.codificador_de("everest_v3"), "grilla")
+        self.assertEqual(perfil.codificador_de("grilla"), "grilla")
+        self.assertIsNone(perfil.codificador_de(None))
+
     def test_descarta_fuera(self):
         p = perfil.completar({"carga": {"desplazamiento_x_mm": -5}})
         pts, _, _, av = perfil.transformar([(1, 1), (50, 1)], 297, 210, p)

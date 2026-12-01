@@ -78,7 +78,15 @@
         texto = 'No se encontró ninguna Index por USB. Revisá que esté encendida y que el cable esté bien conectado; después buscá de nuevo.';
     }
     resultado(texto, d.estado === 'lista' || d.estado === 'falta_cola' ? 'ok' : 'aviso');
+    const modelo = Modelos.modeloDeNombre(disp && disp.nombre) || Modelos.modeloDePerfil(App.perfil);
+    $('prep-modelo').textContent = disp && disp.nombre
+      ? `Impresora encontrada: ${disp.nombre}. El programa imprimirá para la ${Modelos.nombreDe(modelo)}; podés cambiarlo en Imprimir, «Formato».`
+      : textoModelos();
     estado(texto);
+  }
+
+  function textoModelos() {
+    return `Sirve para la Index Everest-D V3 y la V4. Modelo elegido en el programa: ${Modelos.nombreDe(Modelos.modeloDePerfil(App.perfil))}.`;
   }
 
   async function detectar() {
@@ -179,6 +187,7 @@
     $('prep-resultado').textContent = '';
     $('prep-resultado').className = 'estado';
     $('prep-estado').textContent = '';
+    $('prep-modelo').textContent = textoModelos();
     $('prep-colas-fila').hidden = true;
     bloquear('btn-prep-preparar', true);
     bloquear('btn-prep-prueba', true);

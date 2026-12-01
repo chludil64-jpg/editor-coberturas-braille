@@ -299,6 +299,7 @@
 <dialog id="dlg-preparar" aria-labelledby="t-preparar" aria-describedby="prep-intro">
   <form method="dialog" class="editor ancho-dlg">
     <h2 id="t-preparar">Preparar impresora</h2>
+    <p id="prep-modelo" class="nota"></p>
     <p id="prep-intro" class="nota">Deja lista la Index por USB usando el controlador que ya trae Windows. No hace falta descargar ni instalar nada de Index.</p>
     <ol class="pasos">
       <li>Conectá la Index por USB y encendela. Después buscá la impresora.
@@ -348,7 +349,7 @@
 <!-- Diálogo: imprimir -->
 <dialog id="dlg-imprimir" aria-labelledby="t-imprimir">
   <form method="dialog" class="editor" id="form-imprimir">
-    <h2 id="t-imprimir">Imprimir en la impresora braille</h2>
+    <h2 id="t-imprimir">Imprimir en la Index Everest-D V4</h2>
     <p id="imprimir-resumen" class="nota"></p>
     <fieldset>
       <legend>Destino</legend>
@@ -371,6 +372,7 @@
       <label>Copias <input type="number" id="imp-copias" min="1" max="50" value="1"></label>
     </div>
     <label class="confirmar"><input type="checkbox" id="imp-confirmo">
+    <p id="imp-nota-modelo" class="nota" hidden>La V3 usa la misma calibración que la V4. Si los puntos no caen donde deben, repetí la calibración (pestaña Impresora, botón Calibración).</p>
       Confirmo que la impresora tiene cargada la hoja correcta y quiero enviar el trabajo ahora.</label>
     <p id="imprimir-estado" class="estado" aria-live="polite"></p>
     <p id="imprimir-sin-cola" class="nota" hidden>No hay ninguna impresora Index en Windows. <button type="button" id="enlace-preparar-impresora" class="enlace">Preparar impresora</button></p>
@@ -445,9 +447,10 @@
     <fieldset>
       <legend>Modelo de impresora</legend>
       <label>Modelo
-        <select data-ruta="codificador">
-          <option value="grilla">Index Everest-D V4 (recomendado)</option>
-          <option value="punto_libre">Index V5</option>
+        <select data-ruta="modelo">
+          <option value="everest_v4">Index Everest-D V4 (recomendado)</option>
+          <option value="everest_v3">Index Everest-D V3</option>
+          <option value="index_v5">Index V5</option>
         </select>
       </label>
       <div class="fila cuatro" role="group" aria-label="Separación de puntos de la impresora">
@@ -725,6 +728,7 @@
 <script src="js/vectorizar_dialogo.js"></script>
 <script src="js/calibracion.js"></script>
 <script src="js/principal.js"></script>
+<script src="js/modelos.js"></script>
 <script src="js/preparar_impresora.js"></script>
 <script src="js/cinta.js"></script>
 <script src="js/interfaz.js"></script>

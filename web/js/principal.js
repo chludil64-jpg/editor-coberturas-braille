@@ -120,11 +120,13 @@
     $('imp-confirmo').checked = false;
     $('imprimir-sin-cola').hidden = true;
     $('imprimir-estado').textContent = 'Buscando impresoras…';
-    $('imp-formato').value = App.perfil.codificador || 'grilla';
+    $('imp-formato').value = Modelos.modeloDePerfil(App.perfil);
+    mostrarModelo();
     // Perfil fresco del servidor: una pestaña abierta desde antes puede tener uno viejo.
     try {
       App.perfil = await App.api('/api/perfil');
-      $('imp-formato').value = App.perfil.codificador || 'grilla';
+      $('imp-formato').value = Modelos.modeloDePerfil(App.perfil);
+      mostrarModelo();
     } catch (e) { /* se sigue con el perfil en memoria */ }
     $('imp-copias').value = (App.perfil.carga && App.perfil.carga.copias) || 1;
     $('imp-ip').value = (App.perfil.red && App.perfil.red.ip) || '';
@@ -153,11 +155,31 @@
     actualizarBotonImprimir();
   }
 
-  /** La Everest-D V4 solo acepta la grilla ESC BEL (el punto libre .ibe da error 202). */
+  /** Título del diálogo y nota según el modelo elegido en «Formato». */
+  function mostrarModelo() {
+    const id = $('imp-formato').value;
+    $('t-imprimir').textContent = `Imprimir en la ${Modelos.nombreDe(id)}`;
+    $('imp-nota-modelo').hidden = id !== 'everest_v3';
+  }
+  /** Guarda el modelo elegido en el perfil (sin tocar nada más del perfil). */
+  async function guardarModelo() {
+    const id = $('imp-formato').value;
+    if (id === Modelos.modeloDePerfil(App.perfil) && App.perfil.modelo === id) return;
+    try {
+      App.perfil = await App.api('/api/perfil', { method: 'PUT',
+        json: Object.assign({}, App.perfil, { modelo: id, codificador: Modelos.codificadorDe(id) }) });
+      aplicarPerfilUi();
+    } catch (e) { /* el modelo igual se usa en este envío */ }
+  }
+  $('imp-formato').addEventListener('change', () => { mostrarModelo(); guardarModelo(); });
+
+  /** Si el nombre de la impresora dice el modelo (V3, V4 o V5), se elige ese formato. */
   function formatoSegunImpresora() {
     const destino = document.querySelector('input[name="destino"]:checked').value;
-    if (destino === 'windows' && /V4/i.test($('sel-impresora').value || '')) {
-      $('imp-formato').value = 'grilla';
+    const modelo = Modelos.modeloDeNombre($('sel-impresora').value);
+    if (destino === 'windows' && modelo) {
+      $('imp-formato').value = modelo;
+      mostrarModelo();
     }
   }
   $('sel-impresora').addEventListener('change', formatoSegunImpresora);
@@ -178,7 +200,8 @@
     const destinoTipo = document.querySelector('input[name="destino"]:checked').value;
     const cuerpo = Object.assign({}, cargaImpresion || paraExportar(), {
       confirmado: true,
-      formato: $('imp-formato').value,
+      formato: Modelos.codificadorDe($('imp-formato').value),
+      modelo: $('imp-formato').value,
       copias: Number($('imp-copias').value) || 1,
       destino: destinoTipo === 'windows'
         ? { tipo: 'windows', nombre: $('sel-impresora').value }
@@ -188,7 +211,7 @@
     $('imprimir-estado').textContent = 'Enviando…';
     try {
       const r = await App.api('/api/imprimir', { method: 'POST', json: cuerpo });
-      $('imprimir-estado').textContent = `Enviado a ${r.destino}: ${r.copias} copia(s), ${r.bytes} bytes (${r.formato}). ${(r.avisos || []).join(' ')}`;
+      $('imprimir-estado').textContent = `Enviado a ${r.destino}: ${r.copias} copia(s) para la ${Modelos.nombreDe($('imp-formato').value)}. ${(r.avisos || []).join(' ')}`;
       $('imp-confirmo').checked = false;
     } catch (e) {
       $('imprimir-estado').textContent = 'No se pudo imprimir: ' + e.message;
@@ -212,6 +235,7 @@
   function llenarPerfil(perfil) {
     document.querySelectorAll('#form-perfil [data-ruta]').forEach(el => {
       let v = leerRuta(perfil, el.dataset.ruta);
+      if (el.dataset.ruta === 'modelo') v = Modelos.modeloDePerfil(perfil);
       if (el.dataset.ruta === 'punto_libre.terminador') v = v === '\r\n' ? 'CRLF' : 'LF';
       if (el.type === 'checkbox') el.checked = !!v;
       else el.value = v == null ? '' : v;
@@ -227,6 +251,7 @@
       if (el.dataset.ruta === 'punto_libre.terminador') v = v === 'CRLF' ? '\r\n' : '\n';
       escribirRuta(perfil, el.dataset.ruta, v);
     });
+    perfil.codificador = Modelos.codificadorDe(perfil.modelo);
     return perfil;
   }
   $('btn-perfil').addEventListener('click', () => {
@@ -248,13 +273,15 @@
         return;
       }
       App.perfil = await App.api('/api/perfil', { method: 'PUT', json: p });
-      $('perfil-estado').textContent = 'Perfil guardado en perfiles/everest_v4.json.';
+      $('perfil-estado').textContent = `Perfil guardado (${Modelos.nombreDe(Modelos.modeloDePerfil(App.perfil))}).`;
       aplicarPerfilUi();
       App.cambio('perfil');
     } catch (e) { $('perfil-estado').textContent = 'No se pudo guardar: ' + e.message; }
   });
 
   function aplicarPerfilUi() {
+    const btnPrn = $('btn-exp-prn');
+    if (btnPrn) btnPrn.textContent = `Archivo .prn para la ${Modelos.nombreDe(Modelos.modeloDePerfil(App.perfil))}`;
     const paso = App.perfil.paso_dibujo_mm || 2;
     $('paso-dibujo').value = paso;
     App.ui.pasoTeclado = App.perfil.codificador === 'grilla' ? (App.perfil.grilla.paso_x_mm || App.perfil.grilla.paso_mm || 2) : 0.5;

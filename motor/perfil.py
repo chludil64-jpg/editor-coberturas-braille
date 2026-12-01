@@ -5,8 +5,25 @@ import copy
 import json
 import os
 
+# Modelos de impresora: la Everest-D V3 y la V4 comparten el mismo formato de impresión.
+MODELOS = {
+    "everest_v3": {"nombre": "Index Everest-D V3", "codificador": "grilla"},
+    "everest_v4": {"nombre": "Index Everest-D V4", "codificador": "grilla"},
+    "index_v5": {"nombre": "Index V5", "codificador": "punto_libre"},
+}
+MODELO_DEFECTO = "everest_v4"
+
+
+def codificador_de(valor):
+    """Formato de impresión de un modelo; acepta también un formato ya resuelto ('grilla' / 'punto_libre')."""
+    if valor in MODELOS:
+        return MODELOS[valor]["codificador"]
+    return valor
+
+
 DEFECTO = {
     "nombre": "Index Everest-D V4",
+    "modelo": MODELO_DEFECTO,
     "hoja": {"ancho_max_mm": 297.0, "alto_max_mm": 210.0},
     "carga": {
         # "horizontal": la hoja A4 entra apaisada (297 mm de ancho).
@@ -59,8 +76,21 @@ def _fusionar(base, extra):
 
 
 def completar(perfil):
-    """Completa un perfil con los valores por defecto que falten."""
-    return _fusionar(DEFECTO, perfil or {})
+    """Completa un perfil con los valores por defecto que falten.
+
+    Los perfiles viejos no tienen «modelo»: se deduce de su codificador. Si el modelo es
+    conocido, el codificador se toma del modelo."""
+    entrada = perfil or {}
+    salida = _fusionar(DEFECTO, entrada)
+    if "modelo" not in entrada:
+        salida["modelo"] = "index_v5" if entrada.get("codificador") == "punto_libre" else MODELO_DEFECTO
+    if salida["modelo"] not in MODELOS:
+        return salida  # «validar» lo rechaza
+    if "modelo" in entrada or "codificador" not in entrada:
+        salida["codificador"] = MODELOS[salida["modelo"]]["codificador"]
+    if "nombre" not in entrada or entrada.get("nombre") in {m["nombre"] for m in MODELOS.values()}:
+        salida["nombre"] = MODELOS[salida["modelo"]]["nombre"]
+    return salida
 
 
 def _num(valor, nombre, minimo, maximo):
@@ -83,6 +113,8 @@ def validar(perfil):
         raise ValueError("Perfil inválido: debe ser un objeto.")
     if not isinstance(perfil.get("nombre", ""), str) or len(perfil.get("nombre", "")) > 120:
         raise ValueError("Perfil inválido: «nombre» debe ser un texto corto.")
+    if perfil.get("modelo") not in MODELOS:
+        raise ValueError("Perfil inválido: «modelo» no es un modelo conocido.")
     if perfil.get("codificador") not in ("grilla", "punto_libre"):
         raise ValueError("Perfil inválido: «codificador» debe ser «grilla» o «punto_libre».")
     hoja = _bloque(perfil, "hoja")

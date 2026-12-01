@@ -11,6 +11,7 @@ import ipaddress
 import json
 import mimetypes
 import os
+import re
 import sys
 import socket
 import threading
@@ -155,7 +156,7 @@ def _perfil_de(cuerpo):
 def generar_archivo(cuerpo):
     """Arma el archivo de impresión (.ibe o .prn). Devuelve (bytes, extension, avisos, info)."""
     perfil = perfil_mod.validar(_perfil_de(cuerpo))
-    formato = cuerpo.get("formato") or perfil["codificador"]
+    formato = perfil_mod.codificador_de(cuerpo.get("formato")) or perfil["codificador"]
     ancho, alto = _hoja(cuerpo)
     pts, w, h, avisos = perfil_mod.transformar(
         _puntos(cuerpo), ancho, alto, perfil,
@@ -470,9 +471,9 @@ class Manejador(BaseHTTPRequestHandler):
         datos, ext, avisos, info = generar_archivo(cuerpo)
         copias = max(1, min(int(cuerpo.get("copias", 1)), 50))
         destino = cuerpo.get("destino") or {}
-        if ext == "ibe" and "V4" in (destino.get("nombre") or ""):
-            return self._error(400, "La Everest-D V4 no acepta el formato punto libre (.ibe, da error 202). "
-                                    "Elegí el formato «Grilla ESC BEL» en el diálogo de impresión.")
+        if ext == "ibe" and re.search(r"V[34]", destino.get("nombre") or ""):
+            return self._error(400, "La Index Everest-D V3 y V4 no aceptan el formato de la V5. "
+                                    "Elegí «Index Everest-D V3» o «Index Everest-D V4» en «Formato» del diálogo de impresión.")
         # Copia del último trabajo enviado, para diagnóstico (se sobrescribe en cada envío).
         # Va a %LOCALAPPDATA%, fuera de la carpeta del proyecto (que puede estar en una carpeta sincronizada con la nube).
         try:
