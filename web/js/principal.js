@@ -281,7 +281,12 @@
 
   function aplicarPerfilUi() {
     const btnPrn = $('btn-exp-prn');
-    if (btnPrn) btnPrn.textContent = `Archivo .prn para la ${Modelos.nombreDe(Modelos.modeloDePerfil(App.perfil))}`;
+    // En la cinta el rótulo queda corto («.prn»); el nombre completo va en la ayuda emergente y para el lector.
+    if (btnPrn) {
+      const completo = `Archivo .prn para la ${Modelos.nombreDe(Modelos.modeloDePerfil(App.perfil))}`;
+      btnPrn.title = completo;
+      btnPrn.setAttribute('aria-label', completo);
+    }
     const paso = App.perfil.paso_dibujo_mm || 2;
     $('paso-dibujo').value = paso;
     App.ui.pasoTeclado = App.perfil.codificador === 'grilla' ? (App.perfil.grilla.paso_x_mm || App.perfil.grilla.paso_mm || 2) : 0.5;
