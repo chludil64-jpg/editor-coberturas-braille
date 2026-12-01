@@ -58,7 +58,8 @@ test('puntuación española', () => {
 test('números: punto de miles, coma decimal y fecha con barra', () => {
   assert.deepEqual(celdas('1.000'), [NUM, [1], [3], [2, 4, 5], [2, 4, 5], [2, 4, 5]]);
   assert.deepEqual(celdas('2,5'), [NUM, [1, 2], [2], [1, 5]]);
-  assert.deepEqual(celdas('13/12'), [NUM, [1], [1, 4], [4, 5, 6], [2, 5, 6], NUM, [1], [1, 2]]);
+  // Fecha con tres partes: la barra oblicua es 6-2 [B1 4-3] y cada número lleva su signo
+  assert.deepEqual(celdas('13/12/20'), [NUM, [1], [1, 4], [6], [2], NUM, [1], [1, 2], [6], [2], NUM, [1, 2], [2, 4, 5]]);
   // Punto final después de un número: no sigue el modo número
   assert.deepEqual(celdas('3.'), [NUM, [1, 4], [3]]);
 });
@@ -70,9 +71,9 @@ test('letra a-j después de número lleva interruptor (punto 5)', () => {
 });
 
 test('varios renglones y caracteres desconocidos', () => {
-  const t = B.transcribir('MAPA DE CHUBUT\nBIBLIOTECA €');
+  const t = B.transcribir('MAPA DE CHUBUT\nBIBLIOTECA §');
   assert.equal(t.renglones.length, 2);
-  assert.deepEqual(t.sinTranscribir, ['€']);
+  assert.deepEqual(t.sinTranscribir, ['§']);
   assert.equal(t.unicode.split('\n')[0][0], '⠨'); // 46 = bits 8+32 = 0x28
 });
 
