@@ -17,7 +17,7 @@ from motor import impresion  # noqa: E402
 CARPETA = os.path.join(RAIZ, "pruebas_impresora")
 IMPRESORA = "Index Everest-D V4"
 ESC = b"\x1b"
-TEXTO = b"LISTA 160\r\n"  # braille ASCII: lo traduce la tabla de la impresora
+TEXTO = b"ESCUELA 1\r\n"  # braille ASCII: lo traduce la tabla de la impresora
 FF = b"\x0c"
 
 
@@ -85,7 +85,7 @@ def marco_a4():
     for k in range(-10, 11):  # cruz de 40 mm en el centro (148,5 ; 105)
         pts += [(148.5 + k * 2.05, 105.0), (148.5, 105.0 + k * 2.1)]
     # Marca asimétrica: triángulo lleno en la esquina de ARRIBA A LA IZQUIERDA del diseño
-    # (donde en la boleta dice GAIMAN). Sirve para ver hacia dónde gira el diseño.
+    # (donde en la hoja impresa dice el título). Sirve para ver hacia dónde gira el diseño.
     for f in range(8):
         for c in range(8 - f):
             pts.append((20.0 + c * 2.05, 20.0 + f * 2.1))

@@ -1,6 +1,6 @@
-"""Plantilla de Gaiman: parte superior IDÉNTICA al original y parte inferior con recorridos.
+"""Plantilla de práctica: parte superior IDÉNTICA al original y parte inferior con recorridos.
 
-Debajo de cada candidato sale un recorrido negro grueso (baja, gira y baja) que termina en
+Debajo de cada columna sale un recorrido negro grueso (baja, gira y baja) que termina en
 una flecha vertical idéntica apuntando al CENTRO de su ventana. Los cuatro marcos negros
 son idénticos y cada uno está centrado en su ventana (mismo margen negro en los cuatro).
 Las ventanas quedan exactamente sobre los recuadros reales de la boleta, que va centrada

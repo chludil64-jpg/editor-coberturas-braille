@@ -1,6 +1,6 @@
-"""Plantilla de Gaiman: parte superior IDÉNTICA al original y parte inferior rehecha.
+"""Plantilla de práctica: parte superior IDÉNTICA al original y parte inferior rehecha.
 
-Cada embudo negro nace en todo el ancho del borde inferior de la columna de su candidato
+Cada embudo negro nace en todo el ancho del borde inferior de la columna de su columna
 y baja hasta el borde superior del marco cuadrado de su ventana. Las ventanas quedan
 exactamente sobre los recuadros reales de la boleta (boleta centrada en la A4 apaisada,
 apoyada con su borde inferior sobre el borde inferior de la hoja).

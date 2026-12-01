@@ -6,6 +6,7 @@ navegación funcionen, y guarda el texto alternativo de cada imagen.
 Uso: python herramientas/guia_a_word.py
 """
 import re
+from PIL import Image
 from pathlib import Path
 
 from docx import Document
@@ -90,9 +91,12 @@ def main():
 
     lineas = MD.read_text(encoding="utf-8").splitlines()
     en_indice = False
+    tabla = None
     lista_num = 0
     for i, linea in enumerate(lineas):
         s = linea.rstrip()
+        if not s.startswith("|"):
+            tabla = None
         if s.startswith("## Índice"):
             doc.add_heading("Índice", level=1)
             indice(doc)
@@ -114,8 +118,6 @@ def main():
         m = re.match(r"^(#{2,4}) (.*)", s)
         if m:
             nivel = len(m.group(1)) - 1
-            if nivel == 1 and i > 0:
-                doc.add_page_break()
             doc.add_heading(m.group(2), level=min(nivel, 3))
             continue
         m = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)", s)
@@ -123,7 +125,9 @@ def main():
             ruta = RAIZ / m.group(2)
             par = doc.add_paragraph()
             par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            forma = par.add_run().add_picture(str(ruta), width=Cm(16))
+            with Image.open(ruta) as im:
+                vertical = im.height > im.width * 1.1
+            forma = par.add_run().add_picture(str(ruta), width=Cm(6.5 if vertical else 16))
             poner_alt(forma, m.group(1))
             continue
         m = re.match(r"^\*(Figura [^*]+)\*$", s)
@@ -158,8 +162,20 @@ def main():
             if re.match(r"^\|[\s:|-]+\|$", s):
                 continue
             celdas = [c.strip() for c in s.strip("|").split("|")]
-            par = doc.add_paragraph()
-            agregar_texto(par, " — ".join(celdas))
+            if tabla is None:
+                tabla = doc.add_table(rows=0, cols=len(celdas))
+                tabla.style = "Table Grid"
+                fila = tabla.add_row().cells
+                for c, t in zip(fila, celdas):
+                    c.paragraphs[0].add_run(t).bold = True
+                trPr = tabla.rows[0]._tr.get_or_add_trPr()
+                h = OxmlElement("w:tblHeader")
+                h.set(qn("w:val"), "true")
+                trPr.append(h)
+            else:
+                fila = tabla.add_row().cells
+                for c, t in zip(fila, celdas):
+                    agregar_texto(c.paragraphs[0], t)
             continue
         par = doc.add_paragraph()
         agregar_texto(par, s.strip())

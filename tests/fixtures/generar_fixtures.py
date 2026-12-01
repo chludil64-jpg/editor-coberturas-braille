@@ -43,11 +43,16 @@ def pdf_demo():
     doc = pymupdf.open()
     for n in range(2):
         pag = doc.new_page(width=841.89, height=595.28)          # A4 horizontal
-        pag.insert_text((84.5, 120), "LISTA 160", fontsize=24, fontname="helv")
-        pag.insert_text((84.5, 170), "PARTIDO DE RENOVACIÓN", fontsize=14, fontname="helv")
-        pag.insert_text((84.5, 200), "Raúl Omar", fontsize=12, fontname="helv")
+        pag.insert_text((84.5, 120), "ESCUELA 1", fontsize=24, fontname="helv")
+        pag.insert_text((84.5, 170), "MAPA DE LA PROVINCIA", fontsize=14, fontname="helv")
+        pag.insert_text((84.5, 200), "BIBLIOTECA", fontsize=12, fontname="helv")
+        pag.insert_text((300, 200), "AULA 3", fontsize=12, fontname="helv")
+        pag.insert_text((500, 200), "SALIDA", fontsize=12, fontname="helv")
         if n == 1:
-            pag.draw_rect(pymupdf.Rect(60, 250, 120, 300), color=(0, 0, 0), width=1)
+            for i in range(4):
+                x = 84.5 + i * 150
+                pag.draw_rect(pymupdf.Rect(x, 250, x + 60, 300), color=(0, 0, 0), width=1)
+                pag.insert_text((x + 26, 282), str(i + 1), fontsize=16, fontname="helv")
     doc.save(os.path.join(AQUI, "plantilla_sintetica.pdf"))
 
 

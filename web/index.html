@@ -352,7 +352,7 @@
     <p id="imprimir-resumen" class="nota"></p>
     <fieldset>
       <legend>Destino</legend>
-      <label><input type="radio" name="destino" value="windows" checked> Impresora de Windows (envío RAW)</label>
+      <label><input type="radio" name="destino" value="windows" checked> Impresora conectada a esta computadora</label>
       <label for="sel-impresora" class="sangria">Impresora</label>
       <select id="sel-impresora" class="sangria"></select>
       <label><input type="radio" name="destino" value="red"> Por red (IP y puerto)</label>
@@ -364,8 +364,8 @@
     <div class="fila dos">
       <label>Formato
         <select id="imp-formato">
-          <option value="grilla">Grilla ESC BEL (.prn, Everest V4)</option>
-          <option value="punto_libre">Punto libre ESC F (.ibe, solo Index V5)</option>
+          <option value="grilla">Index Everest-D V4 (recomendado)</option>
+          <option value="punto_libre">Index V5</option>
         </select>
       </label>
       <label>Copias <input type="number" id="imp-copias" min="1" max="50" value="1"></label>
@@ -443,51 +443,16 @@
       </div>
     </fieldset>
     <fieldset>
-      <legend>Formato de salida</legend>
-      <label>Codificador
+      <legend>Modelo de impresora</legend>
+      <label>Modelo
         <select data-ruta="codificador">
-          <option value="grilla">Grilla ESC BEL (.prn, Everest V4)</option>
-          <option value="punto_libre">Punto libre ESC F (.ibe, solo Index V5: la V4 da error 202)</option>
+          <option value="grilla">Index Everest-D V4 (recomendado)</option>
+          <option value="punto_libre">Index V5</option>
         </select>
       </label>
-      <p class="nota">Probado en la Everest-D V4: la grilla ESC BEL funciona; el punto libre ESC F da error 202. Encabezado del punto libre copiado de las muestras de Index V5. El significado de DP, CH, LP y OR no está confirmado: cambialos solo para probar.</p>
-      <div class="fila seis" role="group" aria-label="Encabezado hoja apaisada">
-        <span class="rotulo">Apaisada</span>
-        <label>DP <input type="number" data-ruta="punto_libre.encabezado_horizontal.DP"></label>
-        <label>LS <input type="number" data-ruta="punto_libre.encabezado_horizontal.LS"></label>
-        <label>TM <input type="number" data-ruta="punto_libre.encabezado_horizontal.TM"></label>
-        <label>BI <input type="number" data-ruta="punto_libre.encabezado_horizontal.BI"></label>
-        <label>CH <input type="number" data-ruta="punto_libre.encabezado_horizontal.CH"></label>
-        <label>LP <input type="number" data-ruta="punto_libre.encabezado_horizontal.LP"></label>
-        <label>OR X <input type="number" step="0.01" data-ruta="punto_libre.origen_horizontal.0"></label>
-        <label>OR Y <input type="number" step="0.01" data-ruta="punto_libre.origen_horizontal.1"></label>
-      </div>
-      <div class="fila seis" role="group" aria-label="Encabezado hoja parada">
-        <span class="rotulo">Parada</span>
-        <label>DP <input type="number" data-ruta="punto_libre.encabezado_vertical.DP"></label>
-        <label>LS <input type="number" data-ruta="punto_libre.encabezado_vertical.LS"></label>
-        <label>TM <input type="number" data-ruta="punto_libre.encabezado_vertical.TM"></label>
-        <label>BI <input type="number" data-ruta="punto_libre.encabezado_vertical.BI"></label>
-        <label>CH <input type="number" data-ruta="punto_libre.encabezado_vertical.CH"></label>
-        <label>LP <input type="number" data-ruta="punto_libre.encabezado_vertical.LP"></label>
-        <label>OR X <input type="number" step="0.01" data-ruta="punto_libre.origen_vertical.0"></label>
-        <label>OR Y <input type="number" step="0.01" data-ruta="punto_libre.origen_vertical.1"></label>
-      </div>
-      <div class="fila dos">
-        <label>Fin de línea
-          <select data-ruta="punto_libre.terminador">
-            <option value="LF">LF (como everest)</option>
-            <option value="CRLF">CR LF (como geometry)</option>
-          </select>
-        </label>
-        <label><input type="checkbox" data-ruta="punto_libre.cierre_punto_y_coma"> Cerrar con «;» al final</label>
-      </div>
-      <div class="fila cuatro" role="group" aria-label="Grilla de la Everest V4">
+      <div class="fila cuatro" role="group" aria-label="Separación de puntos de la impresora">
         <label>Paso horizontal (mm) <input type="number" step="0.01" data-ruta="grilla.paso_x_mm"></label>
         <label>Paso vertical (mm) <input type="number" step="0.01" data-ruta="grilla.paso_y_mm"></label>
-        <label>LS <input type="number" data-ruta="grilla.LS"></label>
-        <label>TM <input type="number" data-ruta="grilla.TM"></label>
-        <label>BI <input type="number" data-ruta="grilla.BI"></label>
       </div>
     </fieldset>
     <fieldset>

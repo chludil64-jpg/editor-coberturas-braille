@@ -63,7 +63,7 @@ Genera `dist\EditorBraille-portable-<versión>.zip` con PyInstaller. Con `-UrlZi
 
 ## Protocolo de la impresora
 
-La Everest-D V4 se maneja con modo gráfico por grilla (`ESC BEL`, CR LF por fila, CH y LP automáticos). **No modifiques `motor/index_v4.py` sin probarlo en la impresora real**: un cambio mínimo puede desplazar los puntos o dar error 202.
+La comunicación con la Everest-D V4 está en `motor/index_v4.py`. **No lo modifiques sin probarlo en la impresora real.**
 
 ## Contribuir
 

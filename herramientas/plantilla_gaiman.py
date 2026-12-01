@@ -63,10 +63,10 @@ SALIDA_PDF = RAIZ / "ejemplos" / "plantilla_gaiman_calce_exacto.pdf"
 SALIDA_PNG = RAIZ / "docs" / "verificacion_plantilla.png"
 
 DATOS = (
-    ("1", "160", ("PARTIDO CHUBUT", "SOMOS TODOS"), "Diego Damián", "BRUNT"),
-    ("2", "1005", ("PARTIDO DE RENOVACIÓN", "Y DESARROLLO"), "Wanda Marlen", "RODRIGUEZ"),
-    ("3", "502", ("DESPIERTA CHUBUT",), "Raúl Omar", "FERRERO"),
-    ("4", "1006", ("FAMILIA CHUBUTENSE",), "Carlos Eduardo", "HUENTELAF"),
+    ("1", "1", ("ESCUELA",), "Aula", "UNO"),
+    ("2", "2", ("BIBLIOTECA",), "Aula", "DOS"),
+    ("3", "3", ("MAPA DE CHUBUT",), "Aula", "TRES"),
+    ("4", "4", ("SALIDA",), "Aula", "CUATRO"),
 )
 
 
@@ -174,10 +174,10 @@ def pagina_plantilla(doc: fitz.Document, imagenes: list[tuple[bytes, bytes]],
                      centros: list[float], columnas: list[float]) -> None:
     pagina = doc.new_page(width=pt(HOJA_ANCHO), height=pt(HOJA_ALTO))
     regla(pagina)
-    texto_centrado(pagina, "GAIMAN", EJE, 23.5, 17, negrita=True)
+    texto_centrado(pagina, "MAPA", EJE, 23.5, 17, negrita=True)
     texto_centrado(pagina, "INTENDENTE", EJE, 29.5, 11, negrita=True)
     texto_centrado(pagina, "Marcá UNA sola opción dentro del recuadro", EJE, 34.7, 9)
-    texto_centrado(pagina, "PLANTILLA DE AYUDA · No es boleta · Elecciones 13/12/2026", EJE, 39.2, 8.5, negrita=True)
+    texto_centrado(pagina, "PLANTILLA DE AYUDA · Hoja de práctica", EJE, 39.2, 8.5, negrita=True)
 
     for indice, ((numero, lista, partido, nombre, apellido), columna_x, imagen_par) in enumerate(zip(DATOS, columnas, imagenes)):
         centro = columna_x + COLUMNA_ANCHO / 2

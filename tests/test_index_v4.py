@@ -193,11 +193,11 @@ class TestPdf(unittest.TestCase):
         self.assertEqual(len(info), 2)
         self.assertAlmostEqual(info[0]["ancho"], 297.0, places=1)
         self.assertAlmostEqual(info[0]["alto"], 210.0, places=1)
-        lista = [r for r in info[0]["renglones"] if r["texto"] == "LISTA 160"][0]
+        lista = [r for r in info[0]["renglones"] if r["texto"] == "ESCUELA 1"][0]
         self.assertAlmostEqual(lista["x0"], 84.5 * 25.4 / 72, delta=0.1)
         textos = [r["texto"] for r in info[0]["renglones"]]
-        self.assertIn("PARTIDO DE RENOVACIÓN", textos)
-        self.assertIn("Raúl Omar", textos)
+        self.assertIn("MAPA DE LA PROVINCIA", textos)
+        self.assertIn("BIBLIOTECA", textos)
 
     def test_vectores(self):
         v = self.pdf_io.vectores(self.doc, 1)

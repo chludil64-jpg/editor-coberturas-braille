@@ -10,18 +10,18 @@ const L = B.LETRAS;
 const MAY = [4, 6], NUM = [3, 4, 5, 6];
 const celdas = t => B.transcribir(t).renglones[0];
 
-test('LISTA 160: palabra en mayúsculas y número', () => {
-  assert.deepEqual(celdas('LISTA 160'),
-    [MAY, MAY, L.l, L.i, L.s, L.t, L.a, [], NUM, [1], [1, 2, 4], [2, 4, 5]]);
+test('AULA 12: palabra en mayúsculas y número', () => {
+  assert.deepEqual(celdas('AULA 12'),
+    [MAY, MAY, L.a, L.u, L.l, L.a, [], NUM, [1], [1, 2]]);
 });
 
-test('Renovación: mayúscula inicial y ó', () => {
-  assert.deepEqual(celdas('Renovación'),
-    [MAY, L.r, L.e, L.n, L.o, L.v, L.a, L.c, L.i, [3, 4, 6], L.n]);
+test('Salón: mayúscula inicial y ó', () => {
+  assert.deepEqual(celdas('Salón'),
+    [MAY, L.s, L.a, L.l, [3, 4, 6], L.n]);
 });
 
-test('Raúl: ú', () => {
-  assert.deepEqual(celdas('Raúl'), [MAY, L.r, L.a, [2, 3, 4, 5, 6], L.l]);
+test('Baúl: ú', () => {
+  assert.deepEqual(celdas('Baúl'), [MAY, L.b, L.a, [2, 3, 4, 5, 6], L.l]);
 });
 
 test('vocales acentuadas, ü y ñ', () => {
@@ -38,8 +38,8 @@ test('letra suelta en mayúscula lleva un solo signo', () => {
 });
 
 test('opción todo mayúsculas sin signo', () => {
-  assert.deepEqual(B.transcribir('LISTA', { mayusculas: 'sin_signo' }).renglones[0],
-    [L.l, L.i, L.s, L.t, L.a]);
+  assert.deepEqual(B.transcribir('AULA', { mayusculas: 'sin_signo' }).renglones[0],
+    [L.a, L.u, L.l, L.a]);
 });
 
 test('opción signo en cada letra', () => {
@@ -70,7 +70,7 @@ test('letra a-j después de número lleva interruptor (punto 5)', () => {
 });
 
 test('varios renglones y caracteres desconocidos', () => {
-  const t = B.transcribir('PARTIDO CHUBUT\nSOMOS TODOS €');
+  const t = B.transcribir('MAPA DE CHUBUT\nBIBLIOTECA €');
   assert.equal(t.renglones.length, 2);
   assert.deepEqual(t.sinTranscribir, ['€']);
   assert.equal(t.unicode.split('\n')[0][0], '⠨'); // 46 = bits 8+32 = 0x28
@@ -86,17 +86,17 @@ test('cuadro: posiciones de los puntos con la celda estándar', () => {
 });
 
 test('cuadro centrado sobre el texto en tinta', () => {
-  const c = { texto: 'LISTA 160', tinta: { x0: 29.8, y0: 24.8, x1: 63.9, y1: 34.6 }, alineacion: 'centro', x: 0, y: 0 };
+  const c = { texto: 'AULA 12', tinta: { x0: 29.8, y0: 24.8, x1: 63.9, y1: 34.6 }, alineacion: 'centro', x: 0, y: 0 };
   G.ubicarSegunTinta(c, G.MEDIDAS);
   const calc = G.calcularCuadro(c, G.MEDIDAS);
-  assert.equal(calc.celdas, 12);
+  assert.equal(calc.celdas, 10);
   assert.ok(Math.abs((c.x + calc.ancho / 2) - (29.8 + 63.9) / 2) < 0.01);
   assert.ok(Math.abs((c.y + calc.alto / 2) - (24.8 + 34.6) / 2) < 0.01);
 });
 
 test('partir en renglones', () => {
-  const t = G.partirEnRenglones('PARTIDO DE RENOVACIÓN', 90, G.MEDIDAS);
-  assert.equal(t, 'PARTIDO DE\nRENOVACIÓN');
+  const t = G.partirEnRenglones('MAPA DE CHUBUT', 90, G.MEDIDAS);
+  assert.equal(t, 'MAPA DE\nCHUBUT');
 });
 
 test('muestreo de formas', () => {
@@ -188,7 +188,7 @@ test('franja de entrada: arriba en vertical e izquierda en apaisado', () => {
 const D = require('../web/js/disposicion.js');
 
 test('disposición: exporta solo cuadros y dibujos, sin el PDF', () => {
-  const doc = { paginas: [{ ancho: 297, alto: 210, pdfPagina: 0, cuadros: [{ id: 'c1', texto: 'LISTA 160', x: 20, y: 30 }], trazos: [{ id: 't1', puntos: [[1, 2]] }] }] };
+  const doc = { paginas: [{ ancho: 297, alto: 210, pdfPagina: 0, cuadros: [{ id: 'c1', texto: 'AULA 12', x: 20, y: 30 }], trazos: [{ id: 't1', puntos: [[1, 2]] }] }] };
   const d = D.extraer(doc, 'boleta.pdf');
   assert.equal(d.formato, 'disposicion-braille');
   assert.equal(d.pdfOrigen, 'boleta.pdf');
@@ -197,7 +197,7 @@ test('disposición: exporta solo cuadros y dibujos, sin el PDF', () => {
 });
 
 test('disposición: reemplazar y agregar sobre un documento nuevo', () => {
-  const origen = { paginas: [{ ancho: 297, alto: 210, cuadros: [{ id: 'c1', texto: 'BRUNT', x: 25, y: 130, alineacion: 'centro' }], trazos: [] }] };
+  const origen = { paginas: [{ ancho: 297, alto: 210, cuadros: [{ id: 'c1', texto: 'AULA 3', x: 25, y: 130, alineacion: 'centro' }], trazos: [] }] };
   const d = D.extraer(origen, 'b.pdf');
   let n = 0; const id = p => 'nuevo-' + p + (++n);
   const vacia = (ancho, alto, extra) => Object.assign({ ancho, alto, cuadros: [], trazos: [] }, extra);
@@ -205,7 +205,7 @@ test('disposición: reemplazar y agregar sobre un documento nuevo', () => {
   const r = D.aplicar(destino, d, 'reemplazar', id, vacia);
   assert.equal(r.cuadros, 1);
   assert.equal(destino.paginas[0].cuadros.length, 1);
-  assert.equal(destino.paginas[0].cuadros[0].texto, 'BRUNT');
+  assert.equal(destino.paginas[0].cuadros[0].texto, 'AULA 3');
   assert.equal(destino.paginas[0].cuadros[0].x, 25);
   assert.notEqual(destino.paginas[0].cuadros[0].id, 'c1');
   D.aplicar(destino, d, 'agregar', id, vacia);

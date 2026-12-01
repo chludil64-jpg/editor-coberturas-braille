@@ -16,7 +16,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MD = os.path.join(RAIZ, 'docs', 'guia', 'guia_editor_braille.md')
 IMG_ORIGEN = os.path.join(RAIZ, 'docs', 'guia', 'img')
 DESTINO = os.path.join(RAIZ, 'web', 'guia')
-NO_SALTAR_DESPUES = ('1.', '16.')   # el capítulo siguiente sigue en la misma página al imprimir
+NO_SALTAR_DESPUES = ('1.', '3.', '5.', '6.', '7.', '8.', '9.', '10.', '12.', '13.')   # el capítulo siguiente sigue en la misma página al imprimir
 
 
 def slug(t):
@@ -145,8 +145,20 @@ def bloques(lineas, ids_usados):
                 i += 1
             out.append(lista(bloque))
             continue
+        if ln.startswith('|'):
+            filas = []
+            while i < len(lineas) and lineas[i].startswith('|'):
+                if not re.match(r'^\|[\s:|-]+\|$', lineas[i]):
+                    filas.append([c.strip() for c in lineas[i].strip().strip('|').split('|')])
+                i += 1
+            t = ['<table>', '<thead><tr>' + ''.join('<th scope="col">%s</th>' % inline(c) for c in filas[0]) + '</tr></thead>', '<tbody>']
+            for f in filas[1:]:
+                t.append('<tr>' + ''.join('<td>%s</td>' % inline(c) for c in f) + '</tr>')
+            t.append('</tbody></table>')
+            out.append(''.join(t))
+            continue
         par = []
-        while i < len(lineas) and lineas[i].strip() and not re.match(r'^(#|!\[|>|\s*([-*]|\d+\.)\s+)', lineas[i]):
+        while i < len(lineas) and lineas[i].strip() and not re.match(r'^(#|!\[|>|\||\s*([-*]|\d+\.)\s+)', lineas[i]):
             par.append(lineas[i].strip())
             i += 1
         out.append('<p>%s</p>' % inline(' '.join(par)))
