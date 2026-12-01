@@ -264,3 +264,11 @@ button.enlace:focus-visible { outline: 3px solid var(--foco); outline-offset: 2p
 .estado.ok { color: var(--texto); font-weight: 600; }
 .estado.aviso { color: var(--aviso); font-weight: 600; }
 @media (prefers-color-scheme: dark) { button.enlace { color: #9cc6ea; } .estado.aviso { color: #f0c36b; } }
+
+/* Botón principal de un panel (p. ej. «Crear cuadros braille con los elegidos»): más alto y visible */
+button.boton-principal { justify-content: center; min-height: 44px; font-size: 1rem; margin-top: .5rem; box-shadow: var(--sombra); }
+
+/* Cinta: los botones de un grupo van uno al lado del otro (sin apilarse); los símbolos sí pueden pasar a otra fila */
+.cinta-grupo-cuerpo { flex-wrap: nowrap; }
+.cinta-grupo-simbolos .cinta-grupo-cuerpo { flex-wrap: wrap; }
+.cinta-grupo-cuerpo > button { white-space: nowrap; max-width: none; }

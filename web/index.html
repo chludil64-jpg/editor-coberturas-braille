@@ -175,10 +175,10 @@
         </form>
       </details>
       <div class="fila botones">
-        <button type="button" id="btn-imagen">Imagen de referencia…</button>
-        <button type="button" id="btn-svg">Importar SVG…</button>
-        <button type="button" id="btn-vectorizar">Imagen a dibujo (vectorizar)…</button>
-        <button type="button" id="btn-calcar">Calcar vectores del PDF…</button>
+        <button type="button" id="btn-imagen" title="Imagen de referencia" aria-label="Imagen de referencia">Imagen…</button>
+        <button type="button" id="btn-svg" title="Importar dibujo SVG" aria-label="Importar dibujo SVG">SVG…</button>
+        <button type="button" id="btn-vectorizar" title="Imagen a dibujo (vectorizar)" aria-label="Imagen a dibujo (vectorizar)">Vectorizar…</button>
+        <button type="button" id="btn-calcar" title="Calcar vectores del PDF" aria-label="Calcar vectores del PDF">Calcar PDF…</button>
         <button type="button" id="btn-ralear">Ralear puntos</button>
       </div>
       <h3 id="t-trazos">Puntos fijos importados</h3>
@@ -239,7 +239,7 @@
           <option value="derecha" data-ic="align-right" data-corto="Der." title="Derecha">Derecha</option>
         </select>
       </div>
-      <button type="button" id="btn-crear-cuadros" class="ancho">Crear cuadros con los elegidos</button>
+      <button type="button" id="btn-crear-cuadros" class="ancho destacado boton-principal">Crear cuadros braille con los elegidos</button>
     </section>
 
     <section aria-labelledby="t-cuadros">
@@ -372,8 +372,8 @@
       </label>
       <label>Copias <input type="number" id="imp-copias" min="1" max="50" value="1"></label>
     </div>
-    <label class="confirmar"><input type="checkbox" id="imp-confirmo">
     <p id="imp-nota-modelo" class="nota" hidden>La V3 usa la misma calibración que la V4. Si los puntos no caen donde deben, repetí la calibración (pestaña Impresora, botón Calibración).</p>
+    <label class="confirmar"><input type="checkbox" id="imp-confirmo">
       Confirmo que la impresora tiene cargada la hoja correcta y quiero enviar el trabajo ahora.</label>
     <p id="imprimir-estado" class="estado" aria-live="polite"></p>
     <p id="imprimir-sin-cola" class="nota" hidden>No hay ninguna impresora Index en Windows. <button type="button" id="enlace-preparar-impresora" class="enlace">Preparar impresora</button></p>
@@ -728,8 +728,8 @@
 <script src="js/vectorizar.js"></script>
 <script src="js/vectorizar_dialogo.js"></script>
 <script src="js/calibracion.js"></script>
-<script src="js/principal.js"></script>
 <script src="js/modelos.js"></script>
+<script src="js/principal.js"></script>
 <script src="js/preparar_impresora.js"></script>
 <script src="js/cinta.js"></script>
 <script src="js/interfaz.js"></script>

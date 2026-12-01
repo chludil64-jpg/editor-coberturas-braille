@@ -77,7 +77,9 @@
   const btnTextos = document.createElement('button');
   btnTextos.type = 'button';
   btnTextos.id = 'btn-textos-pdf';
-  btnTextos.textContent = 'Braille desde los textos del PDF';
+  btnTextos.textContent = 'Desde el PDF';
+  btnTextos.title = 'Braille desde los textos del PDF';
+  btnTextos.setAttribute('aria-label', 'Braille desde los textos del PDF');
   btnTextos.dataset.icono = ICONOS['btn-textos-pdf'];
   btnTextos.addEventListener('click', () => {
     const sec = document.querySelector('[aria-labelledby="t-textos"]');
