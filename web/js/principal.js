@@ -293,7 +293,7 @@
   }
 
   // ------------------------------------------------------------ archivos
-  async function abrirPdf(archivo) {
+  async function abrirPdf(archivo, inicio) {
     if (App.sucio && !confirm('Hay cambios sin guardar. ¿Abrir otro PDF de todos modos?')) return;
     try {
       App.anunciar('Abriendo el PDF…');
@@ -301,9 +301,21 @@
       App.Lienzo.limpiarFondos();
       App.Lienzo.ajustarZoom();
       const textos = r.paginas.reduce((s, p) => s + p.renglones.length, 0);
-      App.anunciar(`PDF abierto: ${r.paginas.length} páginas, ${textos} renglones de texto detectados.`);
+      App.anunciar(`${inicio || 'PDF abierto'}: ${r.paginas.length} páginas, ${textos} renglones de texto detectados.`);
     } catch (e) {
       App.anunciar('No se pudo abrir el PDF: ' + e.message);
+    }
+  }
+
+  // PDF de práctica incluido en el programa (web/ejemplos): se abre igual que con «Abrir PDF».
+  async function abrirEjemplo() {
+    try {
+      const resp = await fetch('ejemplos/ejemplo_practica.pdf');
+      if (!resp.ok) throw new Error('no se encontró el archivo');
+      const bytes = await resp.arrayBuffer();
+      await abrirPdf({ name: 'ejemplo_practica.pdf', arrayBuffer: async () => bytes }, 'PDF de práctica abierto');
+    } catch (e) {
+      App.anunciar('No se pudo abrir el PDF de práctica: ' + e.message);
     }
   }
 
@@ -331,6 +343,7 @@
   }
 
   $('btn-abrir-pdf').addEventListener('click', () => $('archivo-pdf').click());
+  $('btn-abrir-ejemplo').addEventListener('click', abrirEjemplo);
   $('btn-abrir-proyecto').addEventListener('click', () => $('archivo-proyecto').click());
   $('btn-abrir-ibe').addEventListener('click', () => $('archivo-ibe').click());
   $('archivo-pdf').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) abrirPdf(f); });

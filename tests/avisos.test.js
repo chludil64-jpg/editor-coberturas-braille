@@ -47,3 +47,20 @@ test('agruparAvisos: lista vacía o ausente', () => {
   assert.deepEqual(G.agruparAvisos([]), []);
   assert.deepEqual(G.agruparAvisos(undefined), []);
 });
+
+test('Comprobar: avisa formas chicas con lados inclinados, no rectángulos ni formas grandes', () => {
+  const Obj = require('../web/js/objetos.js');
+  const m = { entrePuntos: 2, grilla: { px: 2, py: 2 } };
+  const perfil = { codificador: 'grilla', grilla: { paso_x_mm: 2, paso_y_mm: 2 }, margenes_mm: { izquierdo: 0, derecho: 0, superior: 0, inferior: 0 } };
+  const tri = (id, l, x) => Obj.crearObjeto('poligono', { id, nombre: 'Forma ' + id, x: 0, y: 0, vertices: [[x, 10], [x + l, 10], [x + l / 2, 10 + l]] });
+  const objetos = [tri('chica', 20, 10), tri('grande', 60, 60), Obj.crearObjeto('rectangulo', { id: 'rect', nombre: 'Rect', x: 10, y: 120, ancho: 20, alto: 20 })];
+  const p = { ancho: 297, alto: 210, cuadros: [], objetos, trazos: [] };
+  const av = G.avisos(p, G.calcularPagina(p, { medidas: m }), perfil, { completo: true });
+  const msg = id => av.find(a => a.id === id && /escalonados/.test(a.mensaje));
+  assert.ok(msg('chica'));
+  assert.match(msg('chica').mensaje, /Agrandala a 40–50 mm/);
+  assert.equal(msg('grande'), undefined);
+  assert.equal(msg('rect'), undefined);
+  const sin = G.avisos(p, G.calcularPagina(p, { medidas: m }), perfil);
+  assert.equal(sin.some(a => /escalonados/.test(a.mensaje)), false);
+});

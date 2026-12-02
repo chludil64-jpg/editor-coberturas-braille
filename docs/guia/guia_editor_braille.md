@@ -61,9 +61,9 @@ Necesitás Windows 7, 10 u 11 y un navegador (Chrome, Edge o Firefox). Para impr
 
 ## 4. Tu primer trabajo en 10 minutos
 
-Vamos a abrir un PDF, pasar sus textos a braille, revisarlo e imprimirlo. Para practicar, usá el PDF de ejemplo `tests/fixtures/plantilla_sintetica.pdf`.
+Vamos a abrir un PDF, pasar sus textos a braille, revisarlo e imprimirlo. Para practicar, usá el PDF de práctica que trae el programa: en **Archivo**, tocá **Ejemplo**.
 
-1. **Abrir el PDF.** En **Archivo**, **Abrir PDF** ([[Ctrl+O]]). La hoja aparece con el PDF de fondo.
+1. **Abrir el PDF.** Para practicar, en **Archivo**, **Ejemplo**. Con un PDF tuyo, **Abrir PDF** ([[Ctrl+O]]). La hoja aparece con el PDF de fondo.
 2. **Elegir los textos.** En el panel **Textos del PDF**, tildá los que querés pasar a braille (o **Elegir todos**). En **Alinear con la tinta** elegí **Izq.**, **Centro** o **Der.**
 
 ![Panel Textos del PDF con tres textos detectados, los botones Elegir todos y Ninguno, el selector Alinear con la tinta y el botón Crear cuadros braille con los elegidos.](img/panel_textos.png)
@@ -73,7 +73,7 @@ Vamos a abrir un PDF, pasar sus textos a braille, revisarlo e imprimirlo. Para p
 4. **Acomodarlos.** En **Cuadros braille**, elegí un cuadro. El braille ocupa más lugar que la tinta: si es largo, abreviá el texto o poné un **Ancho máximo** y tocá **Partir en renglones**. Para moverlo, arrastralo o usá las flechas. Para volver a ponerlo sobre el texto impreso, **Ubicar sobre la tinta**. El editor del cuadro está explicado en la pestaña Insertar.
 5. **Revisar.** En **Inicio**, **Comprobar**. Se abre la lista de **Avisos**. Un aviso no impide imprimir, pero te dice que algo puede salir mal.
 
-![Avisos abiertos sobre la hoja, con una lista de advertencias sobre la escala, líneas casi paralelas, puntos muy juntos y braille más ancho que el texto impreso.](img/avisos.png)
+![Avisos abiertos sobre la hoja, con una lista de advertencias, entre ellas puntos muy juntos y braille más ancho que el texto impreso.](img/avisos.png)
 *Figura 3. La lista de avisos después de apretar «Comprobar».*
 
 6. **Probar en tinta.** En **Archivo**, **PDF 1:1**. Imprimilo al **100 %** en una impresora común y ponelo contra la luz sobre el papel original: los puntos tienen que caer donde corresponde.
@@ -94,10 +94,10 @@ Vamos a abrir un PDF, pasar sus textos a braille, revisarlo e imprimirlo. Para p
 
 Para abrir, guardar y sacar archivos.
 
-![Cinta de Archivo con los grupos Documento, Importar, Exportar y Programa: Nuevo, Abrir, Guardar, Guardar como, Recuperar copia, Abrir PDF, Abrir .ibe, Disposición, PDF 1:1, PNG, .prn, .ibe, Imprimir, Guía de uso, Actualizar, Atajos, Comentario y Cerrar.](img/cinta_archivo.png)
+![Cinta de Archivo con los grupos Documento, Importar, Exportar y Programa: Nuevo, Abrir, Guardar, Guardar como, Recuperar copia, Ejemplo, Abrir PDF, Abrir .ibe, Disposición, PDF 1:1, PNG, .prn, .ibe, Imprimir, Guía de uso, Actualizar, Atajos, Comentario y Cerrar.](img/cinta_archivo.png)
 *Figura 6. La pestaña Archivo.*
 
-- **Nuevo** empieza una hoja A4 en blanco. **Abrir PDF** carga un PDF de fondo (A4, horizontal o vertical).
+- **Nuevo** empieza una hoja A4 en blanco. **Abrir PDF** carga un PDF de fondo (A4, horizontal o vertical). **Ejemplo** abre el PDF de práctica que viene con el programa, ideal para aprender sin riesgo.
 - **Guardar** ([[Ctrl+S]]) guarda el **proyecto**; **Guardar como** lo guarda con otro nombre. **Abrir** lo vuelve a abrir.
 - El programa guarda solo una copia cada dos minutos (**autoguardado**). Si se cerró sin guardar, al abrirlo ofrece **Recuperar**. También está en **Recuperar copia**.
 - **Disposición** guarda solo los cuadros y dibujos, sin el PDF. Sirve si cambia el PDF: abrís el nuevo e importás la disposición.
@@ -171,7 +171,7 @@ Herramientas principales:
 - **Línea, rectángulo, elipse y punto:** arrastrá de un punto a otro (el punto, un clic).
 - **Polígono:** elegí la **forma** y arrastrá: triángulo, cuadrado, rombo, pentágono, hexágono, octógono, regular de N lados, estrella o flecha. Mientras arrastrás ves la forma completa y los puntos que se van a imprimir. Con **Mayús** mantiene la proporción. Con **Libre** vas punto por punto.
 
-![Dibujar con la herramienta Polígono: un octógono en construcción sobre la hoja, con el selector de forma y la opción Contorno parejo en el panel de la derecha.](img/poligono_forma.png)
+![Dibujar con la herramienta Polígono: un rectángulo, un cuadrado y un círculo ya dibujados, y un hexágono grande en construcción, con el selector de forma y la opción Contorno parejo en el panel de la derecha.](img/poligono_forma.png)
 *Figura 12. Polígono por forma, mientras se arrastra.*
 - **Polilínea:** un clic en cada vértice; ves el trazo completo. Terminá con **Enter**, doble clic o clic derecho. **Escape** cancela.
 - **Mano alzada:** dibujá como con un lápiz.
@@ -183,7 +183,7 @@ Herramientas principales:
 
 **Contorno parejo.** En círculos, elipses y polígonos está activado: reparte los puntos con la misma separación y deja un punto en cada esquina. Podés cambiar la separación (**Sep.**) en las opciones de la herramienta y en **Propiedades**.
 
-> **Nota:** en las líneas inclinadas vas a ver «escalones». No es un error: la impresora pone los puntos en una grilla fija y una diagonal no puede caer siempre justo.
+> **Nota:** en las líneas inclinadas vas a ver «escalones». No es un error: la impresora pone los puntos en una grilla fija y una diagonal no puede caer siempre justo. Por eso, para que se vea prolijo, dibujá formas grandes (de 40 a 50 mm o más) o usá rectángulos y círculos; **Comprobar** te avisa si una forma inclinada es chica.
 
 ## 10. Pestaña Ver
 

@@ -624,7 +624,23 @@
         }
         if (peor !== null) lista.push({ nivel:'info', id:o.id, mensaje:`${o.nombre}: línea discontinua con un tramo casi recto pero inclinado unos ${Math.round(peor)}°; en la grilla el patrón de trazos y huecos se deforma. Conviene enderezarla o usar línea continua.` });
       }
-      for (const par of paralelasCercanas(objetos, grilla, 1.0, 5)) {
+      // Formas con lados inclinados (ni horizontales, ni verticales, ni a 45°) de menos de ~40 mm: salen escalonadas.
+      for (const o of objetos) {
+        const cerr = o.tipo === 'poligono' || (o.tipo === 'polilinea' && !!o.cerrado);
+        if (!cerr) continue;
+        const g = Objetos.geometria(o);
+        let inclinado = false;
+        for (let i = 0; i < g.length && !inclinado; i++) {
+          const p = g[i], q = g[(i + 1) % g.length], dx = Math.abs(q[0] - p[0]), dy = Math.abs(q[1] - p[1]);
+          if (Math.hypot(dx, dy) < 1) continue;
+          const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+          if (Math.min(ang, Math.abs(ang - 45), Math.abs(ang - 90)) > 3) inclinado = true;
+        }
+        const bb = Objetos.caja(o);
+        if (inclinado && Math.min(bb.x1 - bb.x0, bb.y1 - bb.y0) < 40) {
+          lista.push({ nivel:'aviso', id:o.id, mensaje:`${o.nombre}: la forma es chica para la grilla de la impresora y sus lados inclinados se verán escalonados. Agrandala a 40–50 mm o usá rectángulos/círculos.` });
+        }
+      }      for (const par of paralelasCercanas(objetos, grilla, 1.0, 5)) {
         lista.push({ nivel:'aviso', id:par.a.id, mensaje:`${par.a.nombre} y ${par.b.nombre}: líneas casi paralelas a ${par.dist.toFixed(1)} mm; conviene separarlas al menos 5 mm para distinguirlas.` });
       }
     } else if (objetos.filter(o => segmentosAjustados(o, grilla).length).length > 1) {
