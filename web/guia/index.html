@@ -16,7 +16,7 @@
 <img src="../iconos/logo.png" alt="" width="56" height="56">
 <div>
 <h1>Guía del Editor Braille</h1>
-<p>Guía rápida para usar el programa desde cero. Versión 2.0.3.</p>
+<p>Guía rápida para usar el programa desde cero. Versión 2.0.5.</p>
 </div>
 </div>
 </header>
@@ -60,7 +60,7 @@
 </div>
 <section class="seccion sin-salto" aria-labelledby="t-1-qué-es">
 <h2 id="1-qué-es"><span id="t-1-qué-es">1. Qué es</span></h2>
-<p>El Editor Braille es un programa para preparar hojas en braille e imprimirlas con la impresora <strong>Index Everest-D V4</strong>. Sirve para dos trabajos:</p>
+<p>El Editor Braille es un programa para preparar hojas en braille e imprimirlas con las impresoras <strong>Index Everest-D V3 y V4</strong> (también la V5, con archivo <code>.ibe</code>). Sirve para dos trabajos:</p>
 <ul>
 <li><strong>Coberturas braille.</strong> Tenés un papel impreso en tinta (un formulario, una ficha, una plantilla). El programa arma una lámina transparente (acetato) con el mismo texto en braille, justo encima de cada texto impreso.
 </li>
@@ -72,22 +72,24 @@
 </section>
 <section class="seccion" aria-labelledby="t-2-instalar-y-abrir">
 <h2 id="2-instalar-y-abrir"><span id="t-2-instalar-y-abrir">2. Instalar y abrir</span></h2>
-<p>Necesitás Windows 10 u 11 y Google Chrome o Microsoft Edge. Para imprimir por USB, la Index conectada y encendida.</p>
+<p>Necesitás Windows 7, 10 u 11 y un navegador (Chrome, Edge o Firefox). Para imprimir por USB, la Index conectada y encendida.</p>
 <ol>
-<li>Descargá el <code>.zip</code> desde <a href="https://www.ciencia.chubut.gov.ar/app-inclusion/editor-braille/">ciencia.chubut.gov.ar/app-inclusion/editor-braille</a>.
+<li>Descargá el <code>.zip</code> desde <a href="https://www.ciencia.chubut.gov.ar/app-inclusion/editor-braille/">ciencia.chubut.gov.ar/app-inclusion/editor-braille</a>. Hay dos versiones: <strong>64 bits</strong> (Windows 10 u 11) y <strong>32 bits</strong> (también anda en Windows 7).
 </li>
-<li>Clic derecho sobre el archivo y <strong>Extraer todo</strong>. Descomprimí <strong>toda</strong> la carpeta «Editor Braille» donde quieras. No lo ejecutes desde dentro del <code>.zip</code>.
+<li>Clic derecho sobre el archivo y <strong>Extraer todo</strong>. Descomprimí <strong>toda</strong> la carpeta «Editor Braille» donde quieras, <strong>menos dentro de una carpeta de OneDrive</strong>. No lo ejecutes desde dentro del <code>.zip</code>.
 </li>
-<li>Hacé doble clic en <strong>Editor Braille.exe</strong>. Se abre el navegador con el programa.
+<li>Hacé doble clic en <strong>Editor Braille.exe</strong>. Se abre el navegador con el programa. Para abrirlo más cómodo, creá un <strong>acceso directo</strong> en el Escritorio (clic derecho sobre el <code>.exe</code>, <strong>Enviar a</strong>, <strong>Escritorio</strong>).
 </li>
 <li>Para cerrarlo, usá el botón <strong>Cerrar</strong> (pestaña Archivo). Si cerrás solo la pestaña del navegador, el programa sigue prendido.
 </li>
 </ol>
+<aside class="nota ojo"><p><strong>Ojo:</strong> no separes <strong>Editor Braille.exe</strong> de la carpeta <strong>_internal</strong> que está al lado: sin ella no abre. Por eso conviene usar el acceso directo y no sacar el <code>.exe</code> de su carpeta.</p></aside>
 <aside class="nota ojo"><p><strong>Ojo:</strong> la primera vez Windows puede mostrar «Windows protegió su PC». Es normal: el programa no está firmado. Elegí <strong>Más información</strong> y <strong>Ejecutar de todas formas</strong>.</p></aside>
+<p><strong>Si tenés Windows 7:</strong> usá la versión de 32 bits, instalá primero <strong>vc_redist.x86.exe</strong> (viene en la carpeta) y abrí el programa con <strong>Chrome 109</strong> o <strong>Firefox ESR</strong>. Los navegadores más nuevos no andan en Windows 7.</p>
 </section>
 <section class="seccion sin-salto" aria-labelledby="t-3-conocer-la-pantalla">
 <h2 id="3-conocer-la-pantalla"><span id="t-3-conocer-la-pantalla">3. Conocer la pantalla</span></h2>
-<figure><img src="img/pantalla_general.png" alt="Pantalla completa del programa con seis zonas marcadas con recuadros numerados: pestañas, cinta de botones, barra de página y zoom, hoja, paneles de la derecha y barra de estado." width="1400" height="880" loading="lazy"><figcaption>Figura 1. La pantalla del Editor Braille con sus seis zonas numeradas.</figcaption></figure>
+<figure><img src="img/pantalla_general.png" alt="Pantalla completa del programa con seis zonas marcadas con recuadros numerados: pestañas, cinta de botones, barra de página y zoom, hoja, paneles de la derecha y barra de estado." width="1400" height="884" loading="lazy"><figcaption>Figura 1. La pantalla del Editor Braille con sus seis zonas numeradas.</figcaption></figure>
 <ol>
 <li><strong>Pestañas.</strong> Archivo, Inicio, Insertar, Formato, Dibujar, Ver e Impresora.
 </li>
@@ -112,33 +114,30 @@
 <li><strong>Elegir los textos.</strong> En el panel <strong>Textos del PDF</strong>, tildá los que querés pasar a braille (o <strong>Elegir todos</strong>). En <strong>Alinear con la tinta</strong> elegí <strong>Izq.</strong>, <strong>Centro</strong> o <strong>Der.</strong>
 </li>
 </ol>
-<figure class="vertical"><img src="img/panel_textos.png" alt="Panel Textos del PDF con tres textos detectados, los botones Elegir todos y Ninguno, el selector Alinear con la tinta y el botón Crear cuadros con los elegidos." width="373" height="550" loading="lazy"><figcaption>Figura 2. El panel «Textos del PDF».</figcaption></figure>
+<figure class="vertical"><img src="img/panel_textos.png" alt="Panel Textos del PDF con tres textos detectados, los botones Elegir todos y Ninguno, el selector Alinear con la tinta y el botón Crear cuadros braille con los elegidos." width="358" height="520" loading="lazy"><figcaption>Figura 2. El panel «Textos del PDF».</figcaption></figure>
 <ol>
-<li><strong>Crear los cuadros.</strong> Tocá <strong>Crear cuadros con los elegidos</strong>. Cada texto pasa a braille español grado 1.
+<li><strong>Crear los cuadros.</strong> Tocá el botón destacado <strong>Crear cuadros braille con los elegidos</strong>. Cada texto pasa a braille español grado 1.
 </li>
-<li><strong>Acomodarlos.</strong> En <strong>Cuadros braille</strong>, elegí un cuadro. El braille ocupa más lugar que la tinta: si es largo, abreviá el texto o poné un <strong>Ancho máximo</strong> y tocá <strong>Partir en renglones</strong>. Para moverlo, arrastralo o usá las flechas. Para volver a ponerlo sobre el texto impreso, <strong>Ubicar sobre la tinta</strong>.
+<li><strong>Acomodarlos.</strong> En <strong>Cuadros braille</strong>, elegí un cuadro. El braille ocupa más lugar que la tinta: si es largo, abreviá el texto o poné un <strong>Ancho máximo</strong> y tocá <strong>Partir en renglones</strong>. Para moverlo, arrastralo o usá las flechas. Para volver a ponerlo sobre el texto impreso, <strong>Ubicar sobre la tinta</strong>. El editor del cuadro está explicado en la pestaña Insertar.
 </li>
-</ol>
-<figure class="vertical"><img src="img/panel_cuadro.png" alt="Panel Cuadros braille con la lista de cuadros y el editor de un cuadro: texto, vista en braille, posición, alineación con la tinta, mayúsculas y acciones." width="373" height="793" loading="lazy"><figcaption>Figura 3. El editor de un cuadro braille.</figcaption></figure>
-<ol>
 <li><strong>Revisar.</strong> En <strong>Inicio</strong>, <strong>Comprobar</strong>. Se abre la lista de <strong>Avisos</strong>. Un aviso no impide imprimir, pero te dice que algo puede salir mal.
 </li>
 </ol>
-<figure><img src="img/avisos.png" alt="Avisos abiertos sobre la hoja, con una lista de advertencias sobre la escala, líneas casi paralelas, puntos muy juntos y braille más ancho que el texto impreso." width="1400" height="725" loading="lazy"><figcaption>Figura 4. La lista de avisos después de apretar «Comprobar».</figcaption></figure>
+<figure><img src="img/avisos.png" alt="Avisos abiertos sobre la hoja, con una lista de advertencias sobre la escala, líneas casi paralelas, puntos muy juntos y braille más ancho que el texto impreso." width="1400" height="725" loading="lazy"><figcaption>Figura 3. La lista de avisos después de apretar «Comprobar».</figcaption></figure>
 <ol>
 <li><strong>Probar en tinta.</strong> En <strong>Archivo</strong>, <strong>PDF 1:1</strong>. Imprimilo al <strong>100 %</strong> en una impresora común y ponelo contra la luz sobre el papel original: los puntos tienen que caer donde corresponde.
 </li>
 <li><strong>Guardar.</strong> <kbd>Ctrl+S</kbd>. El proyecto guarda el PDF, los cuadros y los dibujos.
 </li>
-<li><strong>Preparar la impresora</strong> (solo la primera vez). Conectá la Index por USB y encendela. En <strong>Impresora</strong>, <strong>Preparar impresora</strong>. Si hace falta, tocá <strong>Preparar (Windows pedirá permiso)</strong> y aceptá.
+<li><strong>Preparar la impresora</strong> (solo la primera vez). Conectá la Index (V3 o V4) por USB y encendela. En <strong>Impresora</strong>, <strong>Preparar impresora</strong>: el programa detecta las dos. Si hace falta, tocá <strong>Preparar (Windows pedirá permiso)</strong> y aceptá.
 </li>
 </ol>
-<figure><img src="img/dlg_preparar.png" alt="Ventana Preparar impresora con el resultado de la búsqueda: ya hay una impresora lista en Windows, con el botón Usar esta impresora." width="720" height="607" loading="lazy"><figcaption>Figura 5. La ventana «Preparar impresora».</figcaption></figure>
+<figure><img src="img/dlg_preparar.png" alt="Ventana Preparar impresora con el resultado de la búsqueda: ya hay una impresora lista en Windows, con el botón Usar esta impresora." width="720" height="607" loading="lazy"><figcaption>Figura 4. La ventana «Preparar impresora».</figcaption></figure>
 <ol>
-<li><strong>Imprimir en papel.</strong> Cargá papel común. <strong>Imprimir…</strong>, elegí la impresora, dejá el formato <strong>Index Everest-D V4</strong>, tildá la casilla de confirmación y <strong>Enviar a la impresora</strong>.
+<li><strong>Imprimir en papel.</strong> Cargá papel común. <strong>Imprimir…</strong>, elegí la impresora, elegí el <strong>modelo</strong> (Index Everest-D V3 o V4) en <strong>Formato</strong>, tildá la casilla de confirmación y <strong>Enviar a la impresora</strong>.
 </li>
 </ol>
-<figure><img src="img/dlg_imprimir.png" alt="Ventana Imprimir con el resumen de avisos, el destino, el formato, las copias, la casilla de confirmación y el botón Enviar a la impresora." width="720" height="716" loading="lazy"><figcaption>Figura 6. La ventana para imprimir.</figcaption></figure>
+<figure><img src="img/dlg_imprimir.png" alt="Ventana Imprimir con el resumen de avisos, el destino, el selector de modelo (Formato), las copias, la casilla de confirmación y el botón Enviar a la impresora." width="720" height="782" loading="lazy"><figcaption>Figura 5. La ventana para imprimir.</figcaption></figure>
 <ol>
 <li><strong>Imprimir en acetato.</strong> Cuando el papel calza bien, cargá el acetato y repetí el paso 9.
 </li>
@@ -147,26 +146,28 @@
 <section class="seccion sin-salto" aria-labelledby="t-5-pestaña-archivo">
 <h2 id="5-pestaña-archivo"><span id="t-5-pestaña-archivo">5. Pestaña Archivo</span></h2>
 <p>Para abrir, guardar y sacar archivos.</p>
-<figure><img src="img/cinta_archivo.png" alt="Cinta de Archivo con los botones Nuevo, Abrir, Guardar, Guardar como, Recuperar copia, Abrir PDF, Abrir .ibe, Disposición, PDF 1:1, PNG, .prn, .ibe, Imprimir, Guía de uso, Actualizar, Atajos, Comentario y Cerrar." width="1400" height="119" loading="lazy"><figcaption>Figura 7. La pestaña Archivo.</figcaption></figure>
+<figure><img src="img/cinta_archivo.png" alt="Cinta de Archivo con los grupos Documento, Importar, Exportar y Programa: Nuevo, Abrir, Guardar, Guardar como, Recuperar copia, Abrir PDF, Abrir .ibe, Disposición, PDF 1:1, PNG, .prn, .ibe, Imprimir, Guía de uso, Actualizar, Atajos, Comentario y Cerrar." width="1440" height="106" loading="lazy"><figcaption>Figura 6. La pestaña Archivo.</figcaption></figure>
 <ul>
 <li><strong>Nuevo</strong> empieza una hoja A4 en blanco. <strong>Abrir PDF</strong> carga un PDF de fondo (A4, horizontal o vertical).
 </li>
-<li><strong>Guardar</strong> (<kbd>Ctrl+S</kbd>) guarda el <strong>proyecto</strong> (<code>.braille.json</code>). <strong>Abrir</strong> lo vuelve a abrir.
+<li><strong>Guardar</strong> (<kbd>Ctrl+S</kbd>) guarda el <strong>proyecto</strong>; <strong>Guardar como</strong> lo guarda con otro nombre. <strong>Abrir</strong> lo vuelve a abrir.
 </li>
-<li>El programa guarda solo una copia cada dos minutos. Si se cerró sin guardar, al abrirlo ofrece <strong>Recuperar</strong>. También está en <strong>Recuperar copia</strong>.
+<li>El programa guarda solo una copia cada dos minutos (<strong>autoguardado</strong>). Si se cerró sin guardar, al abrirlo ofrece <strong>Recuperar</strong>. También está en <strong>Recuperar copia</strong>.
 </li>
 <li><strong>Disposición</strong> guarda solo los cuadros y dibujos, sin el PDF. Sirve si cambia el PDF: abrís el nuevo e importás la disposición.
 </li>
 <li><strong>PDF 1:1</strong> es la hoja de prueba para imprimir en tinta. <strong>PNG</strong>, <strong>.prn</strong> y <strong>.ibe</strong> son otras salidas; si solo querés imprimir, usá <strong>Imprimir…</strong>.
 </li>
-<li><strong>Actualizar</strong> busca una versión nueva y <strong>Comentario</strong> abre un correo para escribirnos.
+<li><strong>Guía de uso</strong> abre esta guía. <strong>Atajos</strong> (<kbd>F1</kbd>) muestra la lista de teclas. <strong>Actualizar</strong> busca una versión nueva.
+</li>
+<li><strong>Comentario</strong> abre un correo para escribirnos a cienciachubut@gmail.com.
 </li>
 </ul>
 </section>
 <section class="seccion sin-salto" aria-labelledby="t-6-pestaña-inicio">
 <h2 id="6-pestaña-inicio"><span id="t-6-pestaña-inicio">6. Pestaña Inicio</span></h2>
 <p>Lo que más se usa todos los días.</p>
-<figure><img src="img/cinta_inicio.png" alt="Cinta de Inicio con los grupos Portapapeles, Edición, Herramienta, Revisar e Imprimir." width="1400" height="119" loading="lazy"><figcaption>Figura 8. La pestaña Inicio.</figcaption></figure>
+<figure><img src="img/cinta_inicio.png" alt="Cinta de Inicio con los grupos Portapapeles, Edición, Herramienta, Revisar e Imprimir." width="1400" height="119" loading="lazy"><figcaption>Figura 7. La pestaña Inicio.</figcaption></figure>
 <ul>
 <li><strong>Cortar</strong>, <strong>Copiar</strong> y <strong>Pegar</strong> funcionan con cuadros, líneas y formas. <kbd>Ctrl+D</kbd> duplica.
 </li>
@@ -182,24 +183,35 @@
 </section>
 <section class="seccion sin-salto" aria-labelledby="t-7-pestaña-insertar">
 <h2 id="7-pestaña-insertar"><span id="t-7-pestaña-insertar">7. Pestaña Insertar</span></h2>
-<p>Para poner cosas nuevas en la hoja.</p>
-<figure><img src="img/cinta_insertar.png" alt="Cinta de Insertar con los grupos Braille, Imágenes y mapas, Clave y Símbolos." width="1400" height="183" loading="lazy"><figcaption>Figura 9. La pestaña Insertar.</figcaption></figure>
+<p>Para poner cosas nuevas en la hoja. Los botones tienen nombres cortos: si pasás el mouse por encima, aparece el nombre completo.</p>
+<figure><img src="img/cinta_insertar.png" alt="Cinta de Insertar con los grupos Braille, Imágenes y mapas, Clave y Símbolos." width="1440" height="106" loading="lazy"><figcaption>Figura 8. La pestaña Insertar.</figcaption></figure>
 <ul>
 <li><strong>Cuadro braille:</strong> un cuadro vacío. Escribí el texto en el panel de la derecha y mirá los puntos mientras escribís. En el editor también elegís la posición (X, Y en mm), la alineación y las mayúsculas.
 </li>
-<li><strong>Imagen de referencia:</strong> un PNG o JPG de fondo para calcar. No se imprime.
+<li><strong>Desde el PDF:</strong> abre el panel <strong>Textos del PDF</strong>, donde elegís los textos del PDF para pasarlos a braille con el botón <strong>Crear cuadros braille con los elegidos</strong>.
 </li>
-<li><strong>Importar SVG:</strong> convierte un dibujo vectorial (un mapa, un plano) en contornos de puntos. Elegí ancho y posición, mirá la vista previa y tocá <strong>Importar dibujo</strong>.
+<li><strong>Imagen…:</strong> un PNG o JPG de fondo para calcar. No se imprime.
 </li>
-<li><strong>Imagen a dibujo (vectorizar):</strong> convierte una imagen simple (líneas gruesas, fondo blanco) en contornos editables.
+<li><strong>SVG…:</strong> convierte un dibujo vectorial (un mapa, un plano) en contornos de puntos. Elegí ancho y posición, mirá la vista previa y tocá <strong>Importar dibujo</strong>.
 </li>
-<li><strong>Calcar vectores del PDF:</strong> pasa las líneas y recuadros del PDF a puntos.
+<li><strong>Vectorizar…:</strong> convierte una imagen simple (líneas gruesas, fondo blanco) en contornos editables.
+</li>
+<li><strong>Calcar PDF…:</strong> pasa las líneas y recuadros del PDF a puntos.
 </li>
 <li><strong>Símbolos táctiles:</strong> norte, escala, escuela, puente, río y otros. El tamaño mínimo es 6 mm.
 </li>
 <li><strong>Generar clave:</strong> arma la leyenda con una muestra de cada línea y relleno, con su nombre en braille.
 </li>
 </ul>
+<p><strong>Signos de puntuación y matemática.</strong> Escribilos directo en el cuadro braille, como en un procesador de texto. El programa los transcribe solo, según la signografía de la ONCE y la CBE:</p>
+<ul>
+<li>Puntuación: ¿ ? ¡ ! ; : « » ( ) [ ] raya y puntos suspensivos.
+</li>
+<li>Matemática: + − × ÷ = ≠ &lt; &gt; ≤ ≥ % ° √ π, potencias como <code>x²</code> y fracciones como <code>3/4</code>.
+</li>
+</ul>
+<p>Por ejemplo, escribí <code>2 + 3 = 5</code> y, en otro renglón, <code>¿Cuánto es 7 × 8?</code>. El signo <strong>#</strong> no tiene signo oficial: el programa lo avisa.</p>
+<figure class="vertical"><img src="img/panel_cuadro.png" alt="Panel Cuadros braille con la lista de cuadros y el editor de un cuadro con el texto «2 + 3 = 5» y «¿Cuánto es 7 × 8?», su vista en braille, la posición y la alineación con la tinta." width="360" height="716" loading="lazy"><figcaption>Figura 9. Un cuadro braille con signos matemáticos.</figcaption></figure>
 </section>
 <section class="seccion sin-salto" aria-labelledby="t-8-pestaña-formato">
 <h2 id="8-pestaña-formato"><span id="t-8-pestaña-formato">8. Pestaña Formato</span></h2>
@@ -230,9 +242,12 @@
 <ul>
 <li><strong>Línea, rectángulo, elipse y punto:</strong> arrastrá de un punto a otro (el punto, un clic).
 </li>
-<li><strong>Polígono:</strong> elegí la forma (triángulo, hexágono, estrella, flecha…) y arrastrá. Con <strong>Mayús</strong> mantiene la proporción.
+<li><strong>Polígono:</strong> elegí la <strong>forma</strong> y arrastrá: triángulo, cuadrado, rombo, pentágono, hexágono, octógono, regular de N lados, estrella o flecha. Mientras arrastrás ves la forma completa y los puntos que se van a imprimir. Con <strong>Mayús</strong> mantiene la proporción. Con <strong>Libre</strong> vas punto por punto.
 </li>
-<li><strong>Polilínea:</strong> un clic en cada vértice. Terminá con <strong>Enter</strong>, doble clic o clic derecho. <strong>Escape</strong> cancela.
+</ul>
+<figure><img src="img/poligono_forma.png" alt="Dibujar con la herramienta Polígono: un octógono en construcción sobre la hoja, con el selector de forma y la opción Contorno parejo en el panel de la derecha." width="1400" height="884" loading="lazy"><figcaption>Figura 12. Polígono por forma, mientras se arrastra.</figcaption></figure>
+<ul>
+<li><strong>Polilínea:</strong> un clic en cada vértice; ves el trazo completo. Terminá con <strong>Enter</strong>, doble clic o clic derecho. <strong>Escape</strong> cancela.
 </li>
 <li><strong>Mano alzada:</strong> dibujá como con un lápiz.
 </li>
@@ -243,12 +258,14 @@
 <li><strong>Corregir:</strong> <strong>Editar vértices</strong>, <strong>Borrar línea</strong>, <strong>Tijera</strong> (corta en dos), <strong>Goma</strong> y <strong>Unir líneas</strong>. Todo se puede deshacer.
 </li>
 </ul>
-<aside class="nota"><p><strong>Consejo:</strong> las líneas casi rectas se enderezan solas, para que no se vean escalonadas. En el mismo panel podés activar <strong>Separar el dibujo del braille</strong> y el modo <strong>Mapa táctil</strong>, que deja 6 mm libres alrededor del braille.</p></aside>
+<aside class="nota"><p><strong>Consejo:</strong> las líneas casi rectas se enderezan solas. Con <strong>Mayús</strong> el ángulo salta de 15° en 15°. Para enderezar algo ya dibujado, elegilo y tocá el botón <strong>Enderezar</strong> en <strong>Propiedades</strong>. En el mismo panel podés activar <strong>Separar el dibujo del braille</strong> y el modo <strong>Mapa táctil</strong>, que deja 6 mm libres alrededor del braille.</p></aside>
+<p><strong>Contorno parejo.</strong> En círculos, elipses y polígonos está activado: reparte los puntos con la misma separación y deja un punto en cada esquina. Podés cambiar la separación (<strong>Sep.</strong>) en las opciones de la herramienta y en <strong>Propiedades</strong>.</p>
+<aside class="nota"><p><strong>Nota:</strong> en las líneas inclinadas vas a ver «escalones». No es un error: la impresora pone los puntos en una grilla fija y una diagonal no puede caer siempre justo.</p></aside>
 </section>
 <section class="seccion sin-salto" aria-labelledby="t-10-pestaña-ver">
 <h2 id="10-pestaña-ver"><span id="t-10-pestaña-ver">10. Pestaña Ver</span></h2>
 <p>Cambia cómo se ve la hoja, sin cambiar lo que se imprime.</p>
-<figure><img src="img/cinta_ver.png" alt="Cinta de Ver con la opacidad del fondo, la vista, marcar texto en tinta y las capas visibles." width="1400" height="120" loading="lazy"><figcaption>Figura 12. La pestaña Ver.</figcaption></figure>
+<figure><img src="img/cinta_ver.png" alt="Cinta de Ver con la opacidad del fondo, la vista, marcar texto en tinta y las capas visibles." width="1400" height="120" loading="lazy"><figcaption>Figura 13. La pestaña Ver.</figcaption></figure>
 <ul>
 <li><strong>Opacidad del fondo:</strong> aclara u oscurece el PDF para ver mejor los puntos.
 </li>
@@ -263,13 +280,13 @@
 <section class="seccion" aria-labelledby="t-11-pestaña-impresora">
 <h2 id="11-pestaña-impresora"><span id="t-11-pestaña-impresora">11. Pestaña Impresora</span></h2>
 <p>Para preparar la impresora, calibrarla e imprimir.</p>
-<figure><img src="img/cinta_impresora.png" alt="Cinta de Impresora con los grupos Imprimir, Configuración y Pruebas." width="1400" height="133" loading="lazy"><figcaption>Figura 13. La pestaña Impresora.</figcaption></figure>
+<figure><img src="img/cinta_impresora.png" alt="Cinta de Impresora con los grupos Imprimir, Configuración y Pruebas." width="1400" height="133" loading="lazy"><figcaption>Figura 14. La pestaña Impresora.</figcaption></figure>
 <ul>
-<li><strong>Preparar impresora:</strong> busca la Index conectada por USB y la deja lista con lo que trae Windows. Pide permiso de administrador una sola vez. Si no tenés USB, podés usar una impresora por red (IP, puerto 9100).
+<li><strong>Preparar impresora:</strong> busca la Index conectada por USB y la deja lista con lo que trae Windows. Pide permiso de administrador una sola vez. Si no tenés USB, podés usar una impresora por red (<strong>IP de la impresora de red</strong>).
 </li>
-<li><strong>Imprimir…:</strong> se imprime la <strong>página que estás viendo</strong>. Revisá los avisos, elegí el destino, dejá el formato <strong>Index Everest-D V4</strong>, poné las copias y tildá la confirmación.
+<li><strong>Imprimir…:</strong> se imprime la <strong>página que estás viendo</strong>. Revisá los avisos, elegí el destino, elegí el modelo en <strong>Formato</strong> (<strong>Index Everest-D V3</strong> o <strong>V4</strong>), poné las copias y tildá la confirmación.
 </li>
-<li><strong>Perfil:</strong> cómo entra la hoja y los márgenes no imprimibles. Casi siempre se deja como está.
+<li><strong>Perfil:</strong> el modelo de impresora, cómo entra la hoja y los márgenes no imprimibles. Casi siempre se deja como está.
 </li>
 <li><strong>Calibración:</strong> si el braille sale corrido. Imprimí la hoja de calibración en papel, medí con regla y escribí las medidas.
 </li>
@@ -286,7 +303,9 @@
 <section class="seccion sin-salto" aria-labelledby="t-13-problemas-frecuentes">
 <h2 id="13-problemas-frecuentes"><span id="t-13-problemas-frecuentes">13. Problemas frecuentes</span></h2>
 <ul>
-<li><strong>El programa no abre.</strong> Si Windows lo bloquea, elegí <strong>Más información</strong> y <strong>Ejecutar de todas formas</strong>. Asegurate de haber descomprimido <strong>toda</strong> la carpeta. Si el antivirus lo frena, agregá la carpeta a las excepciones.
+<li><strong>El programa no abre.</strong> Si Windows lo bloquea, elegí <strong>Más información</strong> y <strong>Ejecutar de todas formas</strong>. Asegurate de haber descomprimido <strong>toda</strong> la carpeta y de no haber separado <strong>Editor Braille.exe</strong> de la carpeta <strong>_internal</strong>. No lo abras desde una carpeta de OneDrive: copiá la carpeta a otro lugar (por ejemplo <code>C:\Editor Braille</code>) y usá un acceso directo.
+</li>
+<li><strong>En Windows 7 no abre.</strong> Usá la versión de 32 bits, instalá antes <strong>vc_redist.x86.exe</strong> y abrilo con Chrome 109 o Firefox ESR. Si el antivirus lo frena, agregá la carpeta a las excepciones.
 </li>
 <li><strong>Aparece «Failed to fetch».</strong> El programa se cerró. Abrí <strong>Editor Braille.exe</strong> de nuevo: ofrece recuperar tu último trabajo (o <strong>Archivo → Recuperar copia</strong>).
 </li>
@@ -295,7 +314,7 @@
 <li><strong>El braille sale corrido.</strong> Hacé la <strong>calibración</strong> y revisá el <strong>Perfil</strong> (cómo entra la hoja). Probá siempre en papel.
 </li>
 </ul>
-<figure><img src="img/dlg_calibracion.png" alt="Ventana Calibración con los pasos para medir la hoja impresa y los campos de distancias." width="720" height="519" loading="lazy"><figcaption>Figura 14. La ventana de calibración.</figcaption></figure>
+<figure><img src="img/dlg_calibracion.png" alt="Ventana Calibración con los pasos para medir la hoja impresa y los campos de distancias." width="720" height="519" loading="lazy"><figcaption>Figura 15. La ventana de calibración.</figcaption></figure>
 <ul>
 <li><strong>El braille es más ancho que la tinta.</strong> Es normal: el braille ocupa más lugar. Abreviá el texto o partilo en renglones.
 </li>
