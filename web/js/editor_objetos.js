@@ -23,7 +23,7 @@
   function crear(tipo, datos) {
     App.registrar('Crear '+(({linea:'línea',polilinea:'polilínea',poligono:'polígono',rectangulo:'rectángulo',elipse:'elipse',punto:'punto'})[tipo]||tipo));
     const o=O.crearObjeto(tipo,Object.assign({id:App.nuevoId('o'), nombre:({linea:'Línea',polilinea:'Polilínea',poligono:'Polígono',rectangulo:'Rectángulo',elipse:'Elipse',punto:'Punto'})[tipo]||tipo,
-      linea:$('estilo-linea').value,relleno:$('estilo-relleno').value,orden:objetos().length},datos||{}));
+      linea:$('estilo-linea').value,relleno:$('estilo-relleno').value,parejo:$('parejo-dibujo').checked,separacionParejo:O.sepParejo({separacionParejo:$('separacion-parejo').value}),orden:objetos().length},datos||{}));
     objetos().push(o); seleccionar(o.id,false); App.anunciar(`${o.nombre} creado.`); return o;
   }
   function operar(accion) {
@@ -172,7 +172,29 @@
       ctx.fillStyle='#111';for(const p of pts){ctx.beginPath();ctx.arc(p[0],p[1],0.6,0,Math.PI*2);ctx.fill();}
     }
   }
-  App.EditorObjetos={crear,seleccionar,operar,alinear,buscar,reemplazar,transformarSeleccion,enderezarSeleccion};
+  /* Contorno parejo: opción de la herramienta (se recuerda) y propiedad de cada objeto (si falta, vale el valor por defecto). */
+  const memo={leer:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},guardar:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){/* sin almacenamiento */}}};
+  {const pe=memo.leer('contorno-parejo'),se=memo.leer('contorno-separacion');
+    if(pe!==null)$('parejo-dibujo').checked=pe==='1';if(se!==null&&Number.isFinite(Number(se)))$('separacion-parejo').value=O.sepParejo({separacionParejo:se});}
+  $('parejo-dibujo').addEventListener('change',()=>{memo.guardar('contorno-parejo',$('parejo-dibujo').checked?'1':'0');$('separacion-parejo').disabled=!$('parejo-dibujo').checked;});
+  $('separacion-parejo').addEventListener('change',()=>{const v=O.sepParejo({separacionParejo:$('separacion-parejo').value});$('separacion-parejo').value=v;memo.guardar('contorno-separacion',String(v));});
+  $('separacion-parejo').disabled=!$('parejo-dibujo').checked;
+  function aplicarParejo(){
+    const o=App.ui.sel&&App.ui.sel.tipo==='objeto'&&buscar(App.ui.sel.id);if(!o||o.bloqueado)return;
+    const lista=elegidos().map(buscar).filter(q=>q&&!q.bloqueado&&['elipse','poligono','rectangulo','polilinea','linea'].includes(q.tipo));if(!lista.length)return;
+    const parejo=$('obj-parejo').checked,sep=O.sepParejo({separacionParejo:$('obj-separacion-parejo').value});
+    App.registrar('Contorno parejo');lista.forEach(q=>reemplazar(q.id,Object.assign(O.crearObjeto(q.tipo,q),{parejo,separacionParejo:sep})));App.cambio('objetos');
+    App.anunciar(parejo?`Contorno parejo con separación de ${sep} mm en ${lista.length} objeto(s).`:`Contorno parejo desactivado en ${lista.length} objeto(s).`);
+  }
+  $('obj-parejo').addEventListener('change',aplicarParejo);$('obj-separacion-parejo').addEventListener('change',aplicarParejo);
+  function pintarParejo(){
+    const o=App.ui.sel&&App.ui.sel.tipo==='objeto'&&buscar(App.ui.sel.id);if(!o)return;
+    const act=document.activeElement,cerrado=O.esCerrado(o)||['elipse','poligono','rectangulo'].includes(o.tipo);
+    if(act!==$('obj-parejo'))$('obj-parejo').checked=O.usaParejo(o);
+    if(act!==$('obj-separacion-parejo'))$('obj-separacion-parejo').value=O.sepParejo(o);
+    $('obj-parejo').disabled=!cerrado;$('obj-separacion-parejo').disabled=!cerrado||!O.usaParejo(o);
+  }
+  App.alCambiar(pintarParejo);  App.EditorObjetos={crear,seleccionar,operar,alinear,buscar,reemplazar,transformarSeleccion,enderezarSeleccion};
   document.addEventListener('keydown',ev=>{
     if(App.atajosBloqueados(ev)||ev.target.id==='lienzo')return;
     if(ev.key==='Delete'){operar('borrar');ev.preventDefault();}

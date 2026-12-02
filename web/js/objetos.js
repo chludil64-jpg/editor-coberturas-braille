@@ -160,6 +160,229 @@
   function cortarLinea(o,i,p){if(o.tipo!=='polilinea'&&o.tipo!=='linea')throw Error('Elegí una línea abierta');const a=agregarVertice(o,i,p),primero=copiar(a),segundo=copiar(a);primero.tipo=segundo.tipo='polilinea';primero.vertices=a.vertices.slice(0,i+2);segundo.vertices=a.vertices.slice(i+1);return [primero,segundo];}
   function borrarTramo(o,i){if(!['linea','polilinea'].includes(o.tipo)||i<0||i>=o.vertices.length-1)throw Error('Tramo inválido');const n=o.vertices,partes=[n.slice(0,i+1),n.slice(i+1)].filter(v=>v.length>=2);return partes.map(v=>crearObjeto('polilinea',{...o,vertices:v}));}
   function unirLineas(a,b,tolerancia=3){if(!['linea','polilinea'].includes(a.tipo)||!['linea','polilinea'].includes(b.tipo))throw Error('Elegí dos líneas abiertas');let av=a.vertices.slice(),bv=b.vertices.slice(),pares=[[0,0],[0,1],[1,0],[1,1]].map(([i,j])=>({i,j,d:Math.hypot(av[i?av.length-1:0][0]-bv[j?bv.length-1:0][0],av[i?av.length-1:0][1]-bv[j?bv.length-1:0][1])})).sort((x,y)=>x.d-y.d);const q=pares[0];if(q.d>tolerancia)throw Error('Los extremos están demasiado lejos');if(q.i===0)av.reverse();if(q.j===1)bv.reverse();return crearObjeto('polilinea',{...a,vertices:av.concat(bv.slice(1)),grupo:a.grupo===b.grupo?a.grupo:null});}
+  /* ---- Contorno parejo ----
+     Elige los puntos de un contorno cerrado recorriendo la forma ideal por longitud de arco: busca una
+     separación pareja S (por defecto 2,8 mm), ajusta cada punto a la celda de la grilla de la impresora
+     y resuelve la mejor combinación de celdas con programación dinámica (separación casi igual a S y
+     poca distancia a la curva). Los vértices que son esquinas (giro de 20° o más) siempre conservan su
+     punto y cada lado se reparte de forma pareja entre esquinas. Los tramos que quedan exactamente
+     horizontales o verticales se trazan con un punto por celda (2,02 o 2,05 mm): es lo más parejo que
+     permite la grilla, porque un paso doble mide 4,1 mm y supera el hueco máximo.
+     Campos del objeto (opcionales, un proyecto viejo sin ellos usa los valores por defecto):
+     parejo (true por defecto) y separacionParejo (mm, de 2,4 a 3,2; 2,8 por defecto). */
+  const PAREJO = Object.freeze({ separacion: 2.8, sepMin: 2.4, sepMax: 3.2, min: 2.3, max: 3.6, lambda: 0.5, emax: 1.25, giro: 20 });
+  const usaParejo = o => !!o && o.parejo !== false;
+  const sepParejo = o => { const s = Number(o && o.separacionParejo); return Number.isFinite(s) && s > 0 ? Math.min(PAREJO.sepMax, Math.max(PAREJO.sepMin, s)) : PAREJO.separacion; };
+  const cacheParejo = new Map();
+
+  function cadena(pts, cerrada) {
+    const n = pts.length, m = cerrada ? n : n - 1, cum = [0];
+    for (let i = 0; i < m; i++) { const a = pts[i], b = pts[(i + 1) % n]; cum.push(cum[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+    return { pts, cum, L: cum[m], m, cerrada, n };
+  }
+  function enArco(c, s) {
+    let lo = 0, hi = c.m - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (c.cum[mid] <= s) lo = mid; else hi = mid - 1; }
+    const a = c.pts[lo], b = c.pts[(lo + 1) % c.n], l = c.cum[lo + 1] - c.cum[lo], t = l ? Math.min(1, Math.max(0, (s - c.cum[lo]) / l)) : 0;
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, lo];
+  }
+  // Distancia de un punto a la curva, mirando solo los segmentos cercanos al arco s.
+  function distCurva(c, x, y, idx) {
+    const r = c.m <= 24 ? c.m : Math.ceil(2.6 / (c.L / c.m || 1)) + 1;
+    let d = Infinity;
+    for (let k = -r; k <= r; k++) {
+      let i = idx + k;
+      if (c.cerrada) i = ((i % c.m) + c.m) % c.m; else if (i < 0 || i >= c.m) continue;
+      const a = c.pts[i], b = c.pts[(i + 1) % c.n], dx = b[0] - a[0], dy = b[1] - a[1];
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      const e = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+      if (e < d) d = e;
+    }
+    return d;
+  }
+  function candidatas(c, s, px, py, fijo) {
+    if (fijo) return [{ i: fijo[0], j: fijo[1], e: 0 }];
+    const q = enArco(c, s), i0 = Math.round(q[0] / px), j0 = Math.round(q[1] / py), lista = [];
+    for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) {
+      const e = distCurva(c, (i0 + di) * px, (j0 + dj) * py, q[2]);
+      if (e <= PAREJO.emax || (!di && !dj)) lista.push({ i: i0 + di, j: j0 + dj, e });
+    }
+    lista.sort((a, b) => a.e - b.e);
+    return lista.slice(0, 9);
+  }
+  // Costo de pasar de una celda a la siguiente: parejo respecto de la separación buscada.
+  function costoPaso(p, q, Sm, px, py) {
+    const d = Math.hypot((p.i - q.i) * px, (p.j - q.j) * py);
+    if (d < 1.9) return 1e4;
+    let c = (d - Sm) * (d - Sm);
+    if (d > PAREJO.max) c += 50 * (d - PAREJO.max);
+    return c;
+  }
+  // Programación dinámica sobre las candidatas de cada punto; devuelve [costo, camino].
+  function resolverDP(cand, Sm, px, py, cierra) {
+    const n = cand.length, lam = PAREJO.lambda;
+    let mejor = null;
+    const inicios = cierra ? cand[0] : [cand[0][0]];
+    for (const c0 of inicios) {
+      let costos = [lam * c0.e * c0.e], previos = [[null]], capaAnterior = [c0];
+      const prev = [];
+      for (let k = 1; k < n; k++) {
+        const act = cand[k], nuevo = [], ref = [];
+        for (let a = 0; a < act.length; a++) {
+          let m = Infinity, mi = 0;
+          for (let b = 0; b < capaAnterior.length; b++) {
+            const v = costos[b] + costoPaso(capaAnterior[b], act[a], Sm, px, py);
+            if (v < m) { m = v; mi = b; }
+          }
+          nuevo.push(m + lam * act[a].e * act[a].e); ref.push(mi);
+        }
+        prev.push(ref); costos = nuevo; capaAnterior = act;
+      }
+      let fin = 0, mf = Infinity;
+      for (let b = 0; b < capaAnterior.length; b++) {
+        const v = costos[b] + (cierra ? costoPaso(capaAnterior[b], c0, Sm, px, py) : 0);
+        if (v < mf) { mf = v; fin = b; }
+      }
+      if (!mejor || mf < mejor[0]) {
+        const camino = new Array(n); let b = fin;
+        for (let k = n - 1; k >= 0; k--) { camino[k] = k === 0 ? c0 : cand[k][b]; if (k > 0) b = prev[k - 1][b]; }
+        mejor = [mf, camino];
+      }
+    }
+    return mejor;
+  }
+  // Tramo entre dos esquinas: ruta celda a celda (Bresenham) cuando queda exacto horizontal o vertical.
+  function rectaCeldas(A, B) {
+    const ruta = []; let cx = A[0], cy = A[1];
+    const dx = Math.abs(B[0] - A[0]), dy = -Math.abs(B[1] - A[1]), sx = A[0] < B[0] ? 1 : -1, sy = A[1] < B[1] ? 1 : -1; let err = dx + dy;
+    for (;;) { ruta.push([cx, cy]); if (cx === B[0] && cy === B[1]) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; cx += sx; } if (e2 <= dx) { err += dx; cy += sy; } }
+    return ruta;
+  }
+  function esquinas(v, cerrado) {
+    const n = v.length, res = new Array(n).fill(false), lim = Math.cos(PAREJO.giro * Math.PI / 180);
+    for (let i = 0; i < n; i++) {
+      if (!cerrado && (i === 0 || i === n - 1)) { res[i] = true; continue; }
+      const a = v[(i + n - 1) % n], b = v[i], c = v[(i + 1) % n];
+      const ux = b[0] - a[0], uy = b[1] - a[1], wx = c[0] - b[0], wy = c[1] - b[1], l = Math.hypot(ux, uy) * Math.hypot(wx, wy);
+      res[i] = l > 1e-9 ? (ux * wx + uy * wy) / l < lim : false;
+    }
+    return res;
+  }
+  function elipseDensa(o, N) {
+    const x = o.x, y = o.y, w = o.ancho, h = o.alto, ang = (o.rotacion || 0) * Math.PI / 180, cx = x + w / 2, cy = y + h / 2, a = [];
+    for (let i = 0; i < N; i++) {
+      const t = i * 2 * Math.PI / N, ex = w / 2 * Math.cos(t), ey = h / 2 * Math.sin(t);
+      a.push([cx + ex * Math.cos(ang) - ey * Math.sin(ang), cy + ex * Math.sin(ang) + ey * Math.cos(ang)]);
+    }
+    return a;
+  }
+  /* Devuelve { lista:[{i,j,s,esq}], vistas:Set, perimetro } o null si la forma es demasiado chica. */
+  function trazarParejo(o, v, px, py, S) {
+    const clave = [o.tipo, o.tipo === 'elipse' ? [o.x, o.y, o.ancho, o.alto, o.rotacion || 0] : v.map(q => q[0] + ',' + q[1]).join(';'), px, py, S].join('|');
+    if (cacheParejo.has(clave)) return cacheParejo.get(clave);
+    const r = calcularParejo(o, v, px, py, S);
+    if (cacheParejo.size > 400) cacheParejo.clear();
+    cacheParejo.set(clave, r);
+    return r;
+  }
+  function calcularParejo(o, v, px, py, S) {
+    const celda = q => [Math.round(q[0] / px), Math.round(q[1] / py)];
+    const k = (i, j) => i + ',' + j, vistas = new Set(), lista = [];
+    const marcarCurva = c => { // celdas por las que pasa la curva ideal (para dejar libre el borde del relleno)
+      const paso = Math.max(0.4, Math.min(px, py) / 3), n = Math.max(1, Math.ceil(c.L / paso));
+      for (let t = 0; t <= n; t++) { const q = enArco(c, Math.min(c.L, c.L * t / n)), ce = celda(q); vistas.add(k(ce[0], ce[1])); }
+    };
+    const curvaCerrada = c => { // curva lisa: se prueban varias fases iniciales y se queda la más pareja
+      const n = Math.round(c.L / S);
+      if (n < 4) return null;
+      const Sm = c.L / n, fases = 6; let mejor = null;
+      for (let f = 0; f < fases; f++) {
+        const cand = []; for (let i = 0; i < n; i++) cand.push(candidatas(c, (f * Sm / fases + i * Sm) % c.L, px, py, null));
+        const r = resolverDP(cand, Sm, px, py, true);
+        if (!mejor || r[0] < mejor.r[0]) mejor = { r, f };
+      }
+      mejor.r[1].forEach((q, i) => lista.push({ i: q.i, j: q.j, s: (mejor.f * Sm / fases + i * Sm) % c.L, esq: false }));
+      lista.sort((a, b) => a.s - b.s);
+      marcarCurva(c);
+      return afinar(lista, vistas, c.L, px, py);
+    };
+    if (o.tipo === 'elipse') return curvaCerrada(cadena(elipseDensa(o, 360), true));
+    // Polígonos y polilíneas cerradas: se parte en las esquinas.
+    const esq = esquinas(v, true), nV = v.length, idx = [];
+    esq.forEach((e, i) => { if (e) idx.push(i); });
+    let perimetro = 0;
+    const cumV = [0]; for (let i = 0; i < nV; i++) cumV.push(cumV[i] + Math.hypot(v[(i + 1) % nV][0] - v[i][0], v[(i + 1) % nV][1] - v[i][1]));
+    perimetro = cumV[nV];
+    if (perimetro <= 0) return null;
+    if (!idx.length) return curvaCerrada(cadena(v, true));   // contorno liso, sin esquinas
+    for (let t = 0; t < idx.length; t++) {
+      const i0 = idx[t], i1 = idx[(t + 1) % idx.length], pts = [v[i0]];
+      let j = i0; do { j = (j + 1) % nV; pts.push(v[j]); } while (j !== i1);
+      if (idx.length === 1) pts.push(v[i0]);
+      const A = celda(v[i0]), B = celda(pts[pts.length - 1]), c = cadena(pts, false), s0 = cumV[i0];
+      lista.push({ i: A[0], j: A[1], s: s0, esq: true });
+      marcarCurva(c);
+      if (c.L < 1e-6) continue;
+      // ¿tramo recto que cae exacto en una fila o columna? Un punto por celda.
+      let desvio = 0; for (let q = 1; q < pts.length - 1; q++) desvio = Math.max(desvio, distanciaSegmento(pts[q][0], pts[q][1], pts[0], pts[pts.length - 1]));
+      if (desvio < 0.3 && (A[0] === B[0] || A[1] === B[1])) {
+        const ruta = rectaCeldas(A, B), ex = pts[pts.length - 1][0] - pts[0][0], ey = pts[pts.length - 1][1] - pts[0][1], l2 = ex * ex + ey * ey || 1;
+        for (let q = 1; q < ruta.length - 1; q++) {
+          const tt = Math.min(1, Math.max(0, ((ruta[q][0] * px - pts[0][0]) * ex + (ruta[q][1] * py - pts[0][1]) * ey) / l2));
+          lista.push({ i: ruta[q][0], j: ruta[q][1], s: s0 + tt * c.L, esq: false });
+        }
+        continue;
+      }
+      const n = Math.max(1, Math.round(c.L / S));
+      if (n < 2) continue;
+      const Sm = c.L / n, cand = [candidatas(c, 0, px, py, A)];
+      for (let q = 1; q < n; q++) cand.push(candidatas(c, q * Sm, px, py, null));
+      cand.push(candidatas(c, c.L, px, py, B));
+      const r = resolverDP(cand, Sm, px, py, false);
+      for (let q = 1; q < n; q++) lista.push({ i: r[1][q].i, j: r[1][q].j, s: s0 + q * Sm, esq: false });
+    }
+    return afinar(lista, vistas, perimetro, px, py);
+  }
+  // Limpieza final: sin celdas repetidas, sin grupitos (menos de 2,3 mm) y sin huecos de más de 3,6 mm.
+  function afinar(lista, vistas, perimetro, px, py) {
+    const d = (a, b) => Math.hypot((a.i - b.i) * px, (a.j - b.j) * py);
+    let a = [];
+    for (const p of lista) { // celdas repetidas (también al cerrar)
+      const ya = a.find(q => q.i === p.i && q.j === p.j);
+      if (ya) { ya.esq = ya.esq || p.esq; } else a.push(p);
+    }
+    for (let vuelta = 0; vuelta < 60 && a.length > 3; vuelta++) {
+      let peor = -1, pd = Infinity;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i].esq) continue;
+        const p = a[(i + a.length - 1) % a.length], q = a[(i + 1) % a.length], m = Math.min(d(a[i], p), d(a[i], q));
+        if (m < PAREJO.min && d(p, q) <= PAREJO.max && m < pd) { pd = m; peor = i; }
+      }
+      if (peor < 0) break;
+      a.splice(peor, 1);
+    }
+    for (let vuelta = 0; vuelta < 200; vuelta++) { // huecos grandes: se inserta la celda más cercana a la curva
+      let g = -1, gd = PAREJO.max;
+      for (let i = 0; i < a.length; i++) { const dd = d(a[i], a[(i + 1) % a.length]); if (dd > gd) { gd = dd; g = i; } }
+      if (g < 0) break;
+      const p = a[g], q = a[(g + 1) % a.length], mx = (p.i + q.i) / 2, my = (p.j + q.j) / 2;
+      let mejor = null;
+      for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) {
+        const c = { i: Math.round(mx) + di, j: Math.round(my) + dj };
+        if (a.some(r => r.i === c.i && r.j === c.j)) continue;
+        const d1 = d(c, p), d2 = d(c, q), e = distanciaSegmento(c.i * px, c.j * py, [p.i * px, p.j * py], [q.i * px, q.j * py]);
+        const cost = e + 3 * Math.max(0, PAREJO.min - Math.min(d1, d2)) + 5 * Math.max(0, Math.max(d1, d2) - PAREJO.max);
+        if (!mejor || cost < mejor.cost) mejor = { c, cost };
+      }
+      if (!mejor || d(mejor.c, p) >= gd - 1e-6 || d(mejor.c, q) >= gd - 1e-6) break;
+      let sq = q.s; if (g === a.length - 1) sq += perimetro;
+      a.splice(g + 1, 0, { i: mejor.c.i, j: mejor.c.j, s: ((p.s + sq) / 2) % perimetro, esq: false });
+      if (g === a.length - 2 && a[a.length - 1].s < p.s) { /* inserción tras el último: orden cíclico */ }
+    }
+    a.sort((x, y) => x.s - y.s);
+    for (const p of a) vistas.add(p.i + ',' + p.j);
+    return { lista: a, vistas, perimetro };
+  }
   /* Con grilla de impresora: el contorno se traza celda por celda (Bresenham) en la misma grilla
      donde se imprime, así sigue la forma sin escalones dobles ni huecos (todas las celdas
      vecinas quedan a 2,05, 2,02 o 2,88 mm: la proporción de pasos diagonales la fija la pendiente).
@@ -173,7 +396,29 @@
     const emitir=(i,j)=>{ const c=clave(i,j); if(!emitidas.has(c)){ emitidas.add(c); celdas.push([i,j]); } };
     let fase=0;
     const tramos=v.length-(cerrado?0:1);
-    for(let t=0;t<tramos;t++) {
+    // Contorno parejo: formas cerradas (elipse, polígono, polilínea cerrada, rectángulo).
+    const pj=cerrado&&v.length>=3&&usaParejo(o)?trazarParejo(o,v,px,py,sepParejo(o)):null;
+    if(pj) {
+      for(const c of pj.vistas) vistas.add(c);
+      const L=pj.lista, N=L.length, P=pj.perimetro;
+      if(continuo) for(const p of L) emitir(p.i,p.j);
+      else if(!vacio) {
+        // El patrón se mide en mm sobre el perímetro (una unidad ≈ un paso de grilla) y cada trazo
+        // arranca y termina en el punto elegido más cercano a su posición ideal.
+        const U=(px+py)/2;
+        const cercano=q=>{ let m=0,md=Infinity; for(let k=0;k<N;k++){ const e=Math.abs(L[k].s-q); if(e<md-1e-9){md=e;m=k;} } return m; };
+        for(let K=0;K*U<P;K++) {
+          if(!ciclo[K%n]) continue;
+          let K1=K+1; while(ciclo[K1%n]&&K1<K+n) K1++;
+          const a=K*U, b=Math.min(K1*U,P);
+          if(K1-K<=1) { const p=L[cercano((a+b)/2)]; emitir(p.i,p.j); }
+          else { const i0=cercano(a), i1=cercano(b); for(let k=i0;k<=i1;k++) emitir(L[k].i,L[k].j); }
+          K=K1;
+        }
+        for(const p of L) if(p.esq) emitir(p.i,p.j);   // las esquinas conservan su punto
+      }
+    }
+    for(let t=0;t<(pj?0:tramos);t++) {
       const a=v[t], b=v[(t+1)%v.length];
       const x0=Math.round(a[0]/px), y0=Math.round(a[1]/py), x1=Math.round(b[0]/px), y1=Math.round(b[1]/py);
       const ruta=[];
@@ -376,6 +621,6 @@
     }
     return {objeto:n,cambios:0};
   }
-  const api={ verticesForma,cajaCuadrada,ajustarAngulo,enderezarPunto,enderezarVertices,enderezar,LADOS_FORMA,LINEAS,RELLENOS,CAPAS,crearObjeto,migrarTrazos,mover,escalar,rotar,voltear,transformar,centroConjunto,aplicarEstilo,valorComun,esCerrado,caja,centro,geometria,objetoAPuntos,pasos,editarVertice,agregarVertice,quitarVertice,cortarLinea,borrarTramo,unirLineas,distanciaSegmento };
+  const api={ PAREJO,usaParejo,sepParejo,verticesForma,cajaCuadrada,ajustarAngulo,enderezarPunto,enderezarVertices,enderezar,LADOS_FORMA,LINEAS,RELLENOS,CAPAS,crearObjeto,migrarTrazos,mover,escalar,rotar,voltear,transformar,centroConjunto,aplicarEstilo,valorComun,esCerrado,caja,centro,geometria,objetoAPuntos,pasos,editarVertice,agregarVertice,quitarVertice,cortarLinea,borrarTramo,unirLineas,distanciaSegmento };
   if(typeof module!=='undefined'&&module.exports) module.exports=api; else raiz.Objetos=api;
 })(typeof self!=='undefined'?self:this);

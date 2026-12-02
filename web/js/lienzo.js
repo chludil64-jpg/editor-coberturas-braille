@@ -131,7 +131,7 @@
   }
   function objetoPrevio(tipo, v) {
     const sl = elId('estilo-linea'), sr = elId('estilo-relleno');
-    return Objetos.crearObjeto(tipo, { id: 'previa', vertices: v, cerrado: tipo === 'poligono', linea: sl ? sl.value : 'continua', relleno: sr ? sr.value : 'ninguno' });
+    return Objetos.crearObjeto(tipo, { id: 'previa', vertices: v, cerrado: tipo === 'poligono', linea: sl ? sl.value : 'continua', relleno: sr ? sr.value : 'ninguno', parejo: !elId('parejo-dibujo') || elId('parejo-dibujo').checked, separacionParejo: elId('separacion-parejo') ? Number(elId('separacion-parejo').value) : undefined });
   }
   function puntosPrevios(tipo, v) { try { return Objetos.objetoAPuntos(objetoPrevio(tipo, v), App.medidas()); } catch (e) { return []; } }
   /** Vista previa del trazo pendiente: los puntos que se imprimirían con el cursor incluido. */
