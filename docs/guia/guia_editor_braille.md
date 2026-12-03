@@ -61,9 +61,9 @@ Necesitás Windows 7, 10 u 11 y un navegador (Chrome, Edge o Firefox). Para impr
 
 ## 4. Tu primer trabajo en 10 minutos
 
-Vamos a abrir un PDF, pasar sus textos a braille, revisarlo e imprimirlo. Para practicar, usá el PDF de práctica que trae el programa: en **Archivo**, tocá **Ejemplo**.
+Vamos a abrir un PDF, pasar sus textos a braille, revisarlo e imprimirlo. Para practicar, usá el PDF de práctica que trae el programa: en **Archivo**, tocá **Ejemplo** y elegí **PDF de práctica (escuela)**.
 
-1. **Abrir el PDF.** Para practicar, en **Archivo**, **Ejemplo**. Con un PDF tuyo, **Abrir PDF** ([[Ctrl+O]]). La hoja aparece con el PDF de fondo.
+1. **Abrir el PDF.** Para practicar, en **Archivo**, **Ejemplo**, **PDF de práctica (escuela)**. Con un PDF tuyo, **Abrir PDF** ([[Ctrl+O]]). La hoja aparece con el PDF de fondo.
 2. **Elegir los textos.** En el panel **Textos del PDF**, tildá los que querés pasar a braille (o **Elegir todos**). En **Alinear con la tinta** elegí **Izq.**, **Centro** o **Der.**
 
 ![Panel Textos del PDF con tres textos detectados, los botones Elegir todos y Ninguno, el selector Alinear con la tinta y el botón Crear cuadros braille con los elegidos.](img/panel_textos.png)
@@ -97,7 +97,7 @@ Para abrir, guardar y sacar archivos.
 ![Cinta de Archivo con los grupos Documento, Importar, Exportar y Programa: Nuevo, Abrir, Guardar, Guardar como, Recuperar copia, Ejemplo, Abrir PDF, Abrir .ibe, Disposición, PDF 1:1, PNG, .prn, .ibe, Imprimir, Guía de uso, Actualizar, Atajos, Comentario y Cerrar.](img/cinta_archivo.png)
 *Figura 6. La pestaña Archivo.*
 
-- **Nuevo** empieza una hoja A4 en blanco. **Abrir PDF** carga un PDF de fondo (A4, horizontal o vertical). **Ejemplo** abre el PDF de práctica que viene con el programa, ideal para aprender sin riesgo.
+- **Nuevo** empieza una hoja A4 en blanco. **Abrir PDF** carga un PDF de fondo (A4, horizontal o vertical). **Ejemplo** abre un menú con el PDF de práctica de la escuela y el mapa de Chubut, ideal para aprender sin riesgo.
 - **Guardar** ([[Ctrl+S]]) guarda el **proyecto**; **Guardar como** lo guarda con otro nombre. **Abrir** lo vuelve a abrir.
 - El programa guarda solo una copia cada dos minutos (**autoguardado**). Si se cerró sin guardar, al abrirlo ofrece **Recuperar**. También está en **Recuperar copia**.
 - **Disposición** guarda solo los cuadros y dibujos, sin el PDF. Sirve si cambia el PDF: abrís el nuevo e importás la disposición.
@@ -146,16 +146,15 @@ Por ejemplo, escribí `2 + 3 = 5` y, en otro renglón, `¿Cuánto es 7 × 8?`. E
 
 ## Ejemplo: mapa táctil de Chubut
 
-El programa trae un contorno de la provincia del Chubut (`mapa_chubut.svg`, en la carpeta `_internal\web\ejemplos` del programa) para practicar con un mapa de verdad:
+El programa trae un mapa de la provincia del Chubut para practicar con un mapa de verdad. Es un PDF de fondo con el contorno en gris y los nombres escritos en tinta, así quien te acompaña puede leer qué dice cada rótulo braille:
 
-1. En **Insertar**, tocá **SVG…**, elegí el archivo y poné **Ancho** 240 mm. Tocá **Importar dibujo**.
-2. Dejá activado **Contorno parejo** (**Sep.** 2,8 mm) para que los puntos queden parejos sobre la costa.
-3. Con **Cuadro braille**, escribí los rótulos («CHUBUT», «PENÍNSULA VALDÉS», «OCÉANO ATLÁNTICO») y ubicalos con X e Y, lejos del contorno (3 mm o más).
-4. En **Inicio**, tocá **Comprobar** y corregí los avisos.
+1. Tocá **Archivo → Ejemplo → Mapa de Chubut**. Dejá tildado **importar también el contorno táctil** y el mapa se abre como fondo, con el contorno en puntos (**Contorno parejo**, 2,8 mm) ya ubicado sobre el dibujo gris.
+2. En el panel **Textos del PDF** aparecen tres textos: «CHUBUT», «PENÍNSULA VALDÉS» y «OCÉANO ATLÁNTICO». Tocá **Elegir todos**.
+3. Tocá **Crear cuadros braille con los elegidos**. Cada rótulo braille queda sobre su nombre en tinta, que se ve debajo.
+4. En **Inicio**, tocá **Comprobar** y corregí los avisos; si hace falta, movelo con X e Y (el braille debe quedar a 3 mm o más del contorno).
 5. Imprimí desde **Imprimir…**.
-
-![Mapa táctil de la provincia del Chubut de 240 mm de ancho, con el contorno de puntos y los rótulos braille Chubut, Península Valdés y Océano Atlántico.](img/mapa_chubut.png)
-*Figura. Mapa de Chubut con rótulos braille. Contorno: Natural Earth (dominio público), simplificado.*
+![Mapa táctil de la provincia del Chubut de 240 mm de ancho, con el contorno de puntos y los rótulos braille Chubut, Península Valdés y Océano Atlántico sobre sus nombres en tinta.](img/mapa_chubut.png)
+*Figura. Mapa de Chubut con rótulos braille y su nombre en tinta debajo. Contorno: Natural Earth (dominio público), simplificado.*
 
 ## 8. Pestaña Formato
 

@@ -302,22 +302,58 @@
       App.Lienzo.ajustarZoom();
       const textos = r.paginas.reduce((s, p) => s + p.renglones.length, 0);
       App.anunciar(`${inicio || 'PDF abierto'}: ${r.paginas.length} páginas, ${textos} renglones de texto detectados.`);
+      return true;
     } catch (e) {
       App.anunciar('No se pudo abrir el PDF: ' + e.message);
+      return false;
     }
   }
 
-  // PDF de práctica incluido en el programa (web/ejemplos): se abre igual que con «Abrir PDF».
-  async function abrirEjemplo() {
+  // Ejemplos incluidos en el programa (web/ejemplos): un diálogo con dos opciones, sin buscar carpetas.
+  // El contorno del mapa se importa donde el PDF de fondo lo dibuja en gris (mm sobre la hoja);
+  // estos valores deben coincidir con MAPA_X y MAPA_Y de herramientas/generar_mapa_chubut.py.
+  const DESPLAZAMIENTO_MAPA = { x: 12, y: 22, ancho: 240 };
+
+  async function bajarEjemplo(nombre, tipo) {
+    const resp = await fetch('ejemplos/' + nombre);
+    if (!resp.ok) throw new Error('no se encontró ' + nombre);
+    return tipo === 'texto' ? resp.text() : resp.arrayBuffer();
+  }
+
+  async function abrirEjemploPractica() {
     try {
-      const resp = await fetch('ejemplos/ejemplo_practica.pdf');
-      if (!resp.ok) throw new Error('no se encontró el archivo');
-      const bytes = await resp.arrayBuffer();
-      await abrirPdf({ name: 'ejemplo_practica.pdf', arrayBuffer: async () => bytes }, 'PDF de práctica abierto');
+      const bytes = await bajarEjemplo('ejemplo_practica.pdf');
+      return await abrirPdf({ name: 'ejemplo_practica.pdf', arrayBuffer: async () => bytes }, 'PDF de práctica abierto');
     } catch (e) {
       App.anunciar('No se pudo abrir el PDF de práctica: ' + e.message);
+      return false;
     }
   }
+
+  async function abrirEjemploMapa(conContorno) {
+    try {
+      const bytes = await bajarEjemplo('mapa_chubut.pdf');
+      if (!await abrirPdf({ name: 'mapa_chubut.pdf', arrayBuffer: async () => bytes }, 'Mapa de Chubut abierto')) return false;
+      if (conContorno) {
+        const svg = window.SvgImportar.parsear(await bajarEjemplo('mapa_chubut.svg', 'texto'), DESPLAZAMIENTO_MAPA.ancho);
+        const dibujo = window.SvgDibujo.aDibujo(svg.elementos, { ancho: svg.anchoMm, alto: svg.altoMm });
+        const n = App.ImportarDibujo.insertar(dibujo, { x: DESPLAZAMIENTO_MAPA.x, y: DESPLAZAMIENTO_MAPA.y,
+          nombre: 'Contorno de Chubut', etiqueta: 'Importar contorno del mapa de Chubut' });
+        App.anunciar(`Mapa de Chubut abierto${n ? ' con su contorno táctil' : ''}. Ahora, en Textos del PDF, elegí todos y creá los cuadros braille.`);
+      }
+      return true;
+    } catch (e) {
+      App.anunciar('No se pudo abrir el mapa de Chubut: ' + e.message);
+      return false;
+    }
+  }
+
+  function abrirEjemplo() {
+    $('ejemplos-estado').textContent = '';
+    $('dlg-ejemplos').showModal();
+  }
+  $('ej-practica').addEventListener('click', async () => { $('dlg-ejemplos').close(); await abrirEjemploPractica(); });
+  $('ej-chubut').addEventListener('click', async () => { $('dlg-ejemplos').close(); await abrirEjemploMapa($('ej-contorno').checked); });
 
   async function abrirIbe(archivo) {
     try {

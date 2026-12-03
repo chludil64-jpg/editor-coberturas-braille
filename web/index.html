@@ -26,7 +26,7 @@
       <div id="menu-archivo" class="menu-panel" role="menu" aria-labelledby="menu-archivo-boton" hidden>
         <button type="button" role="menuitem" id="btn-nuevo-proyecto" tabindex="-1">Nuevo documento</button>
         <button type="button" role="menuitem" id="btn-abrir-pdf" tabindex="-1">Abrir PDF…</button>
-        <button type="button" role="menuitem" id="btn-abrir-ejemplo" tabindex="-1">Abrir el PDF de práctica</button>
+        <button type="button" role="menuitem" id="btn-abrir-ejemplo" tabindex="-1" aria-haspopup="dialog">Ejemplo…</button>
         <button type="button" role="menuitem" id="btn-abrir-proyecto" tabindex="-1">Abrir proyecto…</button>
         <button type="button" role="menuitem" id="btn-svg-menu" tabindex="-1">Importar SVG…</button>
         <button type="button" role="menuitem" id="btn-guardar-proyecto" tabindex="-1">Guardar proyecto</button>
@@ -666,7 +666,21 @@
   <div class="fila botones"><button id="svg-agregar" type="button" disabled>Importar dibujo</button><button id="svg-cerrar" type="button">Cerrar</button></div></div></dialog>
 
 <!-- Diálogo: calcar vectores -->
-<dialog id="dlg-calcar" aria-labelledby="t-calcar">
+<dialog id="dlg-ejemplos" aria-labelledby="t-ejemplos" aria-describedby="ejemplos-intro">
+    <form method="dialog" class="editor">
+      <h2 id="t-ejemplos">Ejemplos para practicar</h2>
+      <p id="ejemplos-intro" class="nota">Elegí un ejemplo: se abre como PDF de fondo para pasar sus textos a braille.</p>
+      <div class="fila botones">
+        <button type="button" id="ej-practica" class="destacado">PDF de práctica (escuela)</button>
+        <button type="button" id="ej-chubut" class="destacado">Mapa de Chubut</button>
+      </div>
+      <label><input type="checkbox" id="ej-contorno" checked> En el mapa, importar también el contorno táctil de la provincia</label>
+      <p id="ejemplos-estado" class="estado" aria-live="polite"></p>
+      <div class="fila botones"><button value="cancelar">Cerrar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-calcar" aria-labelledby="t-calcar">
   <form method="dialog" class="editor">
     <h2 id="t-calcar">Calcar vectores del PDF</h2>
     <p class="nota">Convierte cada línea, recuadro o forma del PDF en un objeto suelto que podés mover, escalar, editar o agrupar. Al terminar quedan todos elegidos.</p>

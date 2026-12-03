@@ -8,6 +8,9 @@ https://www.naturalearthdata.com/). Se extrae solo el polígono de Chubut, se pr
 ocupar casi una hoja A4 horizontal, la costa no tenga dientes menores a unos 3 mm.
 El archivo de Natural Earth NO se guarda en el proyecto.
 Requiere shapely.
+
+PDF de fondo (contorno gris + rótulos en tinta), a partir del SVG ya generado y sin Natural Earth:
+    python herramientas/generar_mapa_chubut.py --pdf     ->  web/ejemplos/mapa_chubut.pdf  (requiere pymupdf)
 """
 
 import json
@@ -62,7 +65,50 @@ def generar(ruta_geojson, ancho_mm=240.0, tolerancia_mm=1.0, salida=SALIDA):
     return len(c), ancho_mm, alto
 
 
+# ---- PDF de fondo (Archivo -> Ejemplo -> Mapa de Chubut) ----
+SALIDA_PDF = os.path.join(RAIZ, "web", "ejemplos", "mapa_chubut.pdf")
+MM = 72.0 / 25.4
+# Posición del contorno en la hoja A4 horizontal (mm). Debe coincidir con DESPLAZAMIENTO_MAPA de web/js/principal.js.
+MAPA_X, MAPA_Y = 12.0, 22.0
+# (renglones, centro x mm, centro y mm, cuerpo pt): lugares libres, sin pisar el contorno.
+ROTULOS = [
+    (["CHUBUT"], 112.0, 80.0, 26),
+    (["PENÍNSULA", "VALDÉS"], 252.0, 82.0, 22),
+    (["OCÉANO", "ATLÁNTICO"], 238.0, 152.0, 22),
+]
+
+
+def generar_pdf(svg=SALIDA, salida=SALIDA_PDF):
+    """PDF de fondo: contorno en gris suave y los rótulos en tinta (texto real, extraíble)."""
+    import re
+
+    import pymupdf
+
+    with open(svg, encoding="utf-8") as f:
+        d = re.search(r' d="([^"]+)"', f.read()).group(1)
+    pts = [(float(a), float(b)) for a, b in re.findall(r"(-?[\d.]+),(-?[\d.]+)", d)]
+    doc = pymupdf.open()
+    p = doc.new_page(width=297 * MM, height=210 * MM)
+    p.draw_polyline([pymupdf.Point((MAPA_X + x) * MM, (MAPA_Y + y) * MM) for x, y in pts + [pts[0]]],
+                    color=(0.72, 0.72, 0.72), width=1.5, lineJoin=1)
+    for renglones, cx, cy, tam in ROTULOS:
+        alto_linea = tam * 1.25
+        y0 = cy * MM - alto_linea * len(renglones) / 2
+        for i, texto in enumerate(renglones):
+            ancho = pymupdf.get_text_length(texto, fontname="helv", fontsize=tam)
+            p.insert_text((cx * MM - ancho / 2, y0 + alto_linea * (i + 1) - tam * 0.25), texto,
+                          fontname="helv", fontsize=tam, color=(0.35, 0.35, 0.35))
+    os.makedirs(os.path.dirname(salida), exist_ok=True)
+    doc.set_metadata({"title": "Mapa de la provincia del Chubut - Editor Braille", "author": "Editor Braille"})
+    doc.save(salida)
+    doc.close()
+    return salida
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 2 and sys.argv[1] == "--pdf":
+        print(generar_pdf())
+        raise SystemExit(0)
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     ancho = float(sys.argv[2]) if len(sys.argv) > 2 else 240.0
