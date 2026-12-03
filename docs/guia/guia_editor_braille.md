@@ -144,6 +144,19 @@ Por ejemplo, escribí `2 + 3 = 5` y, en otro renglón, `¿Cuánto es 7 × 8?`. E
 ![Panel Cuadros braille con la lista de cuadros y el editor de un cuadro con el texto «2 + 3 = 5» y «¿Cuánto es 7 × 8?», su vista en braille, la posición y la alineación con la tinta.](img/panel_cuadro.png)
 *Figura 9. Un cuadro braille con signos matemáticos.*
 
+## Ejemplo: mapa táctil de Chubut
+
+El programa trae un contorno de la provincia del Chubut (`mapa_chubut.svg`, en la carpeta `_internal\web\ejemplos` del programa) para practicar con un mapa de verdad:
+
+1. En **Insertar**, tocá **SVG…**, elegí el archivo y poné **Ancho** 240 mm. Tocá **Importar dibujo**.
+2. Dejá activado **Contorno parejo** (**Sep.** 2,8 mm) para que los puntos queden parejos sobre la costa.
+3. Con **Cuadro braille**, escribí los rótulos («CHUBUT», «PENÍNSULA VALDÉS», «OCÉANO ATLÁNTICO») y ubicalos con X e Y, lejos del contorno (3 mm o más).
+4. En **Inicio**, tocá **Comprobar** y corregí los avisos.
+5. Imprimí desde **Imprimir…**.
+
+![Mapa táctil de la provincia del Chubut de 240 mm de ancho, con el contorno de puntos y los rótulos braille Chubut, Península Valdés y Océano Atlántico.](img/mapa_chubut.png)
+*Figura. Mapa de Chubut con rótulos braille. Contorno: Natural Earth (dominio público), simplificado.*
+
 ## 8. Pestaña Formato
 
 Páginas nuevas y estilo del dibujo.
@@ -169,10 +182,10 @@ Para dibujar líneas, formas y mapas en relieve, y corregirlos. Todo se mide en 
 Herramientas principales:
 
 - **Línea, rectángulo, elipse y punto:** arrastrá de un punto a otro (el punto, un clic).
-- **Polígono:** elegí la **forma** y arrastrá: triángulo, cuadrado, rombo, pentágono, hexágono, octógono, regular de N lados, estrella o flecha. Mientras arrastrás ves la forma completa y los puntos que se van a imprimir. Con **Mayús** mantiene la proporción. Con **Libre** vas punto por punto.
+- **Polígono:** elegí la **forma** (cuadrado, rombo, estrella, flecha, regular de N lados…) y arrastrá. Mientras arrastrás ves la forma completa, los puntos que se van a imprimir y su medida. Con **Mayús** mantiene la proporción. Con **Libre** vas punto por punto.
 
-![Dibujar con la herramienta Polígono: un rectángulo, un cuadrado y un círculo ya dibujados, y un hexágono grande en construcción, con el selector de forma y la opción Contorno parejo en el panel de la derecha.](img/poligono_forma.png)
-*Figura 12. Polígono por forma, mientras se arrastra.*
+![Dibujar con la herramienta Polígono: un rectángulo y un cuadrado ya dibujados, y un cuadrado grande en construcción con su medida, con el selector de forma y la opción Contorno parejo en el panel de la derecha.](img/poligono_forma.png)
+*Figura 12. Polígono por forma: se ve la forma y su medida mientras se arrastra.*
 - **Polilínea:** un clic en cada vértice; ves el trazo completo. Terminá con **Enter**, doble clic o clic derecho. **Escape** cancela.
 - **Mano alzada:** dibujá como con un lápiz.
 - **Lazo magnético:** traza un mapa siguiendo los bordes de una imagen de referencia. Cada clic fija un punto; cerrá haciendo clic cerca del primero.
@@ -183,7 +196,7 @@ Herramientas principales:
 
 **Contorno parejo.** En círculos, elipses y polígonos está activado: reparte los puntos con la misma separación y deja un punto en cada esquina. Podés cambiar la separación (**Sep.**) en las opciones de la herramienta y en **Propiedades**.
 
-> **Nota:** en las líneas inclinadas vas a ver «escalones». No es un error: la impresora pone los puntos en una grilla fija y una diagonal no puede caer siempre justo. Por eso, para que se vea prolijo, dibujá formas grandes (de 40 a 50 mm o más) o usá rectángulos y círculos; **Comprobar** te avisa si una forma inclinada es chica.
+> **Nota:** en las líneas inclinadas vas a ver «escalones». No es un error: la impresora pone los puntos en una grilla fija y una diagonal no puede caer siempre justo. Por eso, para que se vea prolijo, dibujá formas grandes (de 40 a 50 mm o más) o usá rectángulos y cuadrados; **Comprobar** te avisa si una forma inclinada es chica.
 
 ## 10. Pestaña Ver
 

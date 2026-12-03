@@ -38,6 +38,8 @@
 </li>
 <li><a href="#7-pestaña-insertar">7. Pestaña Insertar</a>
 </li>
+<li><a href="#ejemplo-mapa-táctil-de-chubut">Ejemplo: mapa táctil de Chubut</a>
+</li>
 <li><a href="#8-pestaña-formato">8. Pestaña Formato</a>
 </li>
 <li><a href="#9-pestaña-dibujar">9. Pestaña Dibujar</a>
@@ -213,6 +215,23 @@
 <p>Por ejemplo, escribí <code>2 + 3 = 5</code> y, en otro renglón, <code>¿Cuánto es 7 × 8?</code>. El signo <strong>#</strong> no tiene signo oficial: el programa lo avisa.</p>
 <figure class="vertical"><img src="img/panel_cuadro.png" alt="Panel Cuadros braille con la lista de cuadros y el editor de un cuadro con el texto «2 + 3 = 5» y «¿Cuánto es 7 × 8?», su vista en braille, la posición y la alineación con la tinta." width="360" height="735" loading="lazy"><figcaption>Figura 9. Un cuadro braille con signos matemáticos.</figcaption></figure>
 </section>
+<section class="seccion" aria-labelledby="t-ejemplo-mapa-táctil-de-chubut">
+<h2 id="ejemplo-mapa-táctil-de-chubut"><span id="t-ejemplo-mapa-táctil-de-chubut">Ejemplo: mapa táctil de Chubut</span></h2>
+<p>El programa trae un contorno de la provincia del Chubut (<code>mapa_chubut.svg</code>, en la carpeta <code>_internal\web\ejemplos</code> del programa) para practicar con un mapa de verdad:</p>
+<ol>
+<li>En <strong>Insertar</strong>, tocá <strong>SVG…</strong>, elegí el archivo y poné <strong>Ancho</strong> 240 mm. Tocá <strong>Importar dibujo</strong>.
+</li>
+<li>Dejá activado <strong>Contorno parejo</strong> (<strong>Sep.</strong> 2,8 mm) para que los puntos queden parejos sobre la costa.
+</li>
+<li>Con <strong>Cuadro braille</strong>, escribí los rótulos («CHUBUT», «PENÍNSULA VALDÉS», «OCÉANO ATLÁNTICO») y ubicalos con X e Y, lejos del contorno (3 mm o más).
+</li>
+<li>En <strong>Inicio</strong>, tocá <strong>Comprobar</strong> y corregí los avisos.
+</li>
+<li>Imprimí desde <strong>Imprimir…</strong>.
+</li>
+</ol>
+<figure><img src="img/mapa_chubut.png" alt="Mapa táctil de la provincia del Chubut de 240 mm de ancho, con el contorno de puntos y los rótulos braille Chubut, Península Valdés y Océano Atlántico." width="1400" height="900" loading="lazy"><figcaption>Figura. Mapa de Chubut con rótulos braille. Contorno: Natural Earth (dominio público), simplificado.</figcaption></figure>
+</section>
 <section class="seccion sin-salto" aria-labelledby="t-8-pestaña-formato">
 <h2 id="8-pestaña-formato"><span id="t-8-pestaña-formato">8. Pestaña Formato</span></h2>
 <p>Páginas nuevas y estilo del dibujo.</p>
@@ -242,10 +261,10 @@
 <ul>
 <li><strong>Línea, rectángulo, elipse y punto:</strong> arrastrá de un punto a otro (el punto, un clic).
 </li>
-<li><strong>Polígono:</strong> elegí la <strong>forma</strong> y arrastrá: triángulo, cuadrado, rombo, pentágono, hexágono, octógono, regular de N lados, estrella o flecha. Mientras arrastrás ves la forma completa y los puntos que se van a imprimir. Con <strong>Mayús</strong> mantiene la proporción. Con <strong>Libre</strong> vas punto por punto.
+<li><strong>Polígono:</strong> elegí la <strong>forma</strong> (cuadrado, rombo, estrella, flecha, regular de N lados…) y arrastrá. Mientras arrastrás ves la forma completa, los puntos que se van a imprimir y su medida. Con <strong>Mayús</strong> mantiene la proporción. Con <strong>Libre</strong> vas punto por punto.
 </li>
 </ul>
-<figure><img src="img/poligono_forma.png" alt="Dibujar con la herramienta Polígono: un rectángulo, un cuadrado y un círculo ya dibujados, y un hexágono grande en construcción, con el selector de forma y la opción Contorno parejo en el panel de la derecha." width="1400" height="900" loading="lazy"><figcaption>Figura 12. Polígono por forma, mientras se arrastra.</figcaption></figure>
+<figure><img src="img/poligono_forma.png" alt="Dibujar con la herramienta Polígono: un rectángulo y un cuadrado ya dibujados, y un cuadrado grande en construcción con su medida, con el selector de forma y la opción Contorno parejo en el panel de la derecha." width="1400" height="900" loading="lazy"><figcaption>Figura 12. Polígono por forma: se ve la forma y su medida mientras se arrastra.</figcaption></figure>
 <ul>
 <li><strong>Polilínea:</strong> un clic en cada vértice; ves el trazo completo. Terminá con <strong>Enter</strong>, doble clic o clic derecho. <strong>Escape</strong> cancela.
 </li>
@@ -260,7 +279,7 @@
 </ul>
 <aside class="nota"><p><strong>Consejo:</strong> las líneas casi rectas se enderezan solas. Con <strong>Mayús</strong> el ángulo salta de 15° en 15°. Para enderezar algo ya dibujado, elegilo y tocá el botón <strong>Enderezar</strong> en <strong>Propiedades</strong>. En el mismo panel podés activar <strong>Separar el dibujo del braille</strong> y el modo <strong>Mapa táctil</strong>, que deja 6 mm libres alrededor del braille.</p></aside>
 <p><strong>Contorno parejo.</strong> En círculos, elipses y polígonos está activado: reparte los puntos con la misma separación y deja un punto en cada esquina. Podés cambiar la separación (<strong>Sep.</strong>) en las opciones de la herramienta y en <strong>Propiedades</strong>.</p>
-<aside class="nota"><p><strong>Nota:</strong> en las líneas inclinadas vas a ver «escalones». No es un error: la impresora pone los puntos en una grilla fija y una diagonal no puede caer siempre justo. Por eso, para que se vea prolijo, dibujá formas grandes (de 40 a 50 mm o más) o usá rectángulos y círculos; <strong>Comprobar</strong> te avisa si una forma inclinada es chica.</p></aside>
+<aside class="nota"><p><strong>Nota:</strong> en las líneas inclinadas vas a ver «escalones». No es un error: la impresora pone los puntos en una grilla fija y una diagonal no puede caer siempre justo. Por eso, para que se vea prolijo, dibujá formas grandes (de 40 a 50 mm o más) o usá rectángulos y cuadrados; <strong>Comprobar</strong> te avisa si una forma inclinada es chica.</p></aside>
 </section>
 <section class="seccion sin-salto" aria-labelledby="t-10-pestaña-ver">
 <h2 id="10-pestaña-ver"><span id="t-10-pestaña-ver">10. Pestaña Ver</span></h2>
