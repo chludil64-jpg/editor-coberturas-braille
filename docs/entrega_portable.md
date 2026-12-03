@@ -14,8 +14,8 @@ Paquete listo en `dist/entrega/` (no está en git; se regenera con `herramientas
 | `entrega_portable.md` | Este documento. |
 
 - Versión: **2.0.5**
-- Tamaño: 52.666.181 bytes (49,3 MB)
-- SHA256: `428f50e163c2c2222f998ea9e9ddf51decc0be27b44d91af0f13fae42f94be73`
+- Tamaño: 52.786.165 bytes (49,3 MB)
+- SHA256: `fe8241e400eb6896b5eb169e666f903d72a483c7334c8d61519be1324246e95b`
 - Código fuente (MIT): https://github.com/chludil64-jpg/editor-coberturas-braille
 
 ## Dónde se publica

@@ -5,8 +5,8 @@ Editor de braille y gráficos táctiles para la impresora Index Everest-D V4, co
 **[Descargar Editor Braille para Windows](https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/EditorBraille-portable-2.0.5.zip)**
 
 - Versión: **2.0.5**
-- Tamaño: **49,3 MB** (52.666.181 bytes)
-- SHA256: `428f50e163c2c2222f998ea9e9ddf51decc0be27b44d91af0f13fae42f94be73`
+- Tamaño: **49,3 MB** (52.786.165 bytes)
+- SHA256: `fe8241e400eb6896b5eb169e666f903d72a483c7334c8d61519be1324246e95b`
 
 > La versión, el tamaño y el SHA256 de arriba corresponden al zip generado el 19/11/2026 en `dist/`. Si volvés a empaquetar, `herramientas/empaquetar.ps1` imprime el SHA256 nuevo y `herramientas/generar_version_json.py` lo escribe en `version.json`: actualizá estos datos.
 
@@ -47,7 +47,7 @@ El programa no está firmado digitalmente, así que Windows puede mostrar «Wind
 Ya publicado en https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/version.json (no cambia de dirección entre versiones; en cada versión se reemplaza su contenido). Contenido actual:
 
 ```json
-{"version":"2.0.5","url":"https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/EditorBraille-portable-2.0.5.zip","sha256":"428f50e163c2c2222f998ea9e9ddf51decc0be27b44d91af0f13fae42f94be73","notas":"Activa la actualización automática desde el sitio de la SCyT."}
+{"version":"2.0.5","url":"https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/EditorBraille-portable-2.0.5.zip","sha256":"fe8241e400eb6896b5eb169e666f903d72a483c7334c8d61519be1324246e95b","notas":"Activa la actualización automática desde el sitio de la SCyT."}
 ```
 
 - `version`: número `X.Y.Z`; el programa ofrece actualizar solo si es mayor que el instalado.
