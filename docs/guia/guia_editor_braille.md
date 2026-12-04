@@ -181,10 +181,10 @@ Para dibujar líneas, formas y mapas en relieve, y corregirlos. Todo se mide en 
 Herramientas principales:
 
 - **Línea, rectángulo, elipse y punto:** arrastrá de un punto a otro (el punto, un clic).
-- **Polígono:** elegí la **forma** (cuadrado, rombo, estrella, flecha, regular de N lados…) y arrastrá. Mientras arrastrás ves la forma completa, los puntos que se van a imprimir y su medida. Con **Mayús** mantiene la proporción. Con **Libre** vas punto por punto.
+- **Polígono:** con **Polígono regular** elegís la cantidad de **lados** (de 3 a 12: 3 es un triángulo, 6 un hexágono) y arrastrás. Mientras arrastrás ves la forma completa, los puntos que se van a imprimir y su medida. La forma siempre sale regular, centrada en la caja que arrastrás; con **Mayús** la caja se hace cuadrada. Con **Libre** vas punto por punto. Para un cuadrado o un círculo usá **Rectángulo** o **Elipse** con **Mayús**.
 
-![Dibujar con la herramienta Polígono: un rectángulo y un cuadrado ya dibujados, y un cuadrado grande en construcción con su medida, con el selector de forma y la opción Contorno parejo en el panel de la derecha.](img/poligono_forma.png)
-*Figura 12. Polígono por forma: se ve la forma y su medida mientras se arrastra.*
+![Dibujar con la herramienta Polígono: un hexágono y un pentágono regulares ya dibujados, y un hexágono en construcción con su medida, con el selector de forma, la cantidad de lados y la opción Contorno parejo en el panel de la derecha.](img/poligono_forma.png)
+*Figura 12. Polígono regular: se ve la forma y su medida mientras se arrastra.*
 - **Polilínea:** un clic en cada vértice; ves el trazo completo. Terminá con **Enter**, doble clic o clic derecho. **Escape** cancela.
 - **Mano alzada:** dibujá como con un lápiz.
 - **Lazo magnético:** traza un mapa siguiendo los bordes de una imagen de referencia. Cada clic fija un punto; cerrá haciendo clic cerca del primero.
@@ -193,7 +193,7 @@ Herramientas principales:
 
 > **Consejo:** las líneas casi rectas se enderezan solas. Con **Mayús** el ángulo salta de 15° en 15°. Para enderezar algo ya dibujado, elegilo y tocá el botón **Enderezar** en **Propiedades**. En el mismo panel podés activar **Separar el dibujo del braille** y el modo **Mapa táctil**, que deja 6 mm libres alrededor del braille.
 
-**Contorno parejo.** En círculos, elipses y polígonos está activado: reparte los puntos con la misma separación y deja un punto en cada esquina. Podés cambiar la separación (**Sep.**) en las opciones de la herramienta y en **Propiedades**.
+**Contorno parejo.** En círculos, elipses y polígonos está activado: reparte los puntos con la misma separación, deja un punto en cada esquina y traza círculos y elipses idénticos a su reflejo (simétricos). **Comprobar** avisa si una forma cerrada mide menos de 6 mm. Podés cambiar la separación (**Sep.**) en las opciones de la herramienta y en **Propiedades**.
 
 > **Nota:** en las líneas inclinadas vas a ver «escalones». No es un error: la impresora pone los puntos en una grilla fija y una diagonal no puede caer siempre justo. Por eso, para que se vea prolijo, dibujá formas grandes (de 40 a 50 mm o más) o usá rectángulos y cuadrados; **Comprobar** te avisa si una forma inclinada es chica.
 
