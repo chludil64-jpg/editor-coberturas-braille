@@ -5,6 +5,8 @@ const m = { entrePuntos: 2, grilla: { px: 2.05, py: 2.02 } };
 const obj = (tipo, d) => O.crearObjeto(tipo, Object.assign({ id: 'x' }, d));
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 const celda = q => [Math.round(q[0] / 2.05), Math.round(q[1] / 2.02)].join(',');
+// Las esquinas se anclan a una celda simétrica respecto del centro de la figura: puede quedar a una celda del redondeo simple.
+const hayCerca = (set, q) => { const i = Math.round(q[0] / 2.05), j = Math.round(q[1] / 2.02); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (set.has(`${i + a},${j + b}`)) return true; return false; };
 const brecha = p => p.map((q, i) => dist(q, p[(i + 1) % p.length]));
 const formas = () => [
   obj('elipse', { x: 20, y: 20, ancho: 40, alto: 40 }),
@@ -30,7 +32,7 @@ test('curvas: no quedan puntos de codo (el del medio de un trío a menos de 3 mm
 test('polígonos: cada vértice conserva su punto (esquinas)', () => {
   for (const o of formas().slice(2)) {
     const c = new Set(O.objetoAPuntos(o, m).map(celda));
-    for (const q of o.vertices) assert.ok(c.has(celda(q)), `falta la esquina ${q}`);
+    for (const q of o.vertices) assert.ok(hayCerca(c, q), `falta la esquina ${q}`);
   }
 });
 test('cierre sin puntos duplicados', () => {
@@ -76,7 +78,7 @@ test('línea discontinua sobre el contorno parejo: hay huecos y las esquinas sig
   assert.ok(ray.length < cont.length && pun.length < ray.length);
   assert.ok(brecha(ray).some(x => x > 3.3));
   const c = new Set(ray.map(celda));
-  for (const q of v) assert.ok(c.has(celda(q)));
+  for (const q of v) assert.ok(hayCerca(c, q));
   const cc = new Set(cont.map(celda));
   assert.ok(ray.every(q => cc.has(celda(q))));
   const circ = O.objetoAPuntos(obj('elipse', { x: 0, y: 0, ancho: 50, alto: 50, linea: 'rayada' }), m);
