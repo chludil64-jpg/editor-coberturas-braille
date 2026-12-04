@@ -100,7 +100,7 @@
       <canvas id="lienzo" tabindex="0" role="application" aria-roledescription="lienzo de dibujo"
         aria-label="Lienzo de la página"
         aria-describedby="ayuda-lienzo"></canvas>
-      <p id="ayuda-lienzo" class="solo-lector">Con un elemento elegido: las flechas lo mueven un paso de grilla; Mayúscula más flecha mueve cinco pasos; Suprimir lo borra; Av Pág y Re Pág cambian de elemento; Escape lo suelta. Con Rectángulo o Elipse: arrastrá sobre la hoja; al soltar queda elegida, con manijas para cambiar el tamaño. Con Polilínea: cada clic agrega un vértice y se ve el trazo completo; Mayúscula ajusta el ángulo de a 15 grados y los tramos casi rectos se enderezan solos; Enter o doble clic termina el trazo; clic derecho abre el menú con Terminar; Escape cancela el trazo. Con la herramienta Editar vértices: Tab y Mayúscula Tab eligen el vértice, las flechas lo mueven, Insertar o más agrega un vértice después, Suprimir lo borra. La lista de páginas y elementos es la alternativa textual. F1 abre la ayuda de atajos.</p>
+      <p id="ayuda-lienzo" class="solo-lector">Con un elemento elegido: las flechas lo mueven un paso de grilla; Mayúscula más flecha mueve cinco pasos; Suprimir lo borra; Av Pág y Re Pág cambian de elemento; Escape lo suelta. Con Rectángulo o Elipse: arrastrá sobre la hoja; al soltar queda elegida, con manijas para cambiar el tamaño. Con Línea: arrastrá de un extremo al otro; Mayúscula ajusta el ángulo de a 15 grados. Con la herramienta Editar vértices: Tab y Mayúscula Tab eligen el vértice, las flechas lo mueven, Insertar o más agrega un vértice después, Suprimir lo borra. La lista de páginas y elementos es la alternativa textual. F1 abre la ayuda de atajos.</p>
     </div>
     <p id="estado-lienzo" class="estado"></p>
     <p id="estado-guardado" class="estado"></p>
@@ -116,7 +116,6 @@
         <label><input type="radio" name="herramienta" value="seleccionar" checked> Elegir y mover</label>
         <label><input type="radio" name="herramienta" value="punto"> Punto</label>
         <label><input type="radio" name="herramienta" value="linea"> Línea</label>
-        <label><input type="radio" name="herramienta" value="polilinea"> Polilínea</label>
         <label><input type="radio" name="herramienta" value="rectangulo"> Rectángulo</label>
         <label><input type="radio" name="herramienta" value="elipse"> Elipse</label>
         <label><input type="radio" name="herramienta" value="mano"> Mano alzada</label>
@@ -591,8 +590,7 @@
         <tr><th scope="row">Tab / Mayús+Tab</th><td>Con Editar vértices: elegir el vértice siguiente o anterior</td></tr>
         <tr><th scope="row">Insertar o +</th><td>Con Editar vértices: agregar un vértice después del elegido</td></tr>
         <tr><th scope="row">Supr</th><td>Borrar el elemento o el vértice elegido</td></tr>
-        <tr><th scope="row">Enter / doble clic (lienzo)</th><td>Terminar la polilínea que se está dibujando</td></tr>
-        <tr><th scope="row">Mayúscula (al dibujar)</th><td>Línea y polilínea: ajusta el ángulo a múltiplos de 15°. Rectángulo y elipse: la caja se vuelve cuadrada (cuadrado y círculo)</td></tr>
+                <tr><th scope="row">Mayúscula (al dibujar)</th><td>Línea: ajusta el ángulo a múltiplos de 15°. Rectángulo y elipse: la caja se vuelve cuadrada (cuadrado y círculo)</td></tr>
         <tr><th scope="row">Enderezar</th><td>Botón en Propiedades (Transformar) o en el menú de clic derecho: endereza los tramos a menos de 5° de horizontal o vertical</td></tr>
         <tr><th scope="row">Escape</th><td>Cancelar el trazo que se está dibujando; si no hay trazo, soltar el elemento o volver a Elegir y mover</td></tr>
         <tr><th scope="row">Tecla de menú o Mayús+F10</th><td>Menú de acciones del elemento</td></tr>
