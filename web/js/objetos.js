@@ -554,6 +554,7 @@
   /** Vértices de una forma dentro de la caja a-b (la forma llena la caja, como en Word).
       forma: triangulo, cuadrado, rombo, regular (usa `lados`), pentagono, hexagono, octogono, estrella, flecha. */
   const LADOS_FORMA={triangulo:3,pentagono:5,hexagono:6,octogono:8};
+  const FORMAS_REGULARES=new Set(['triangulo','cuadrado','pentagono','hexagono','octogono','regular','estrella']);
   function unidadForma(forma,lados){
     const reg=(n,fase)=>{const a=[];for(let i=0;i<n;i++){const t=fase+i*2*Math.PI/n;a.push([Math.cos(t),Math.sin(t)]);}return a;};
     if(forma==='cuadrado')return [[0,0],[1,0],[1,1],[0,1]];
@@ -567,11 +568,30 @@
     const u=unidadForma(forma,lados);
     let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
     for(const q of u){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);}
+    const uw=(x1-x0)||1, uh=(y1-y0)||1;                    // tamaño propio de la forma
     const bx=Math.min(a[0],b[0]),by=Math.min(a[1],b[1]),bw=Math.abs(b[0]-a[0]),bh=Math.abs(b[1]-a[1]);
-    return u.map(q=>[red(bx+(q[0]-x0)/((x1-x0)||1)*bw),red(by+(q[1]-y0)/((y1-y0)||1)*bh)]);
+    if(!FORMAS_REGULARES.has(forma)){                       // rombo y flecha: llenan la caja
+      return u.map(q=>[red(bx+(q[0]-x0)/uw*bw),red(by+(q[1]-y0)/uh*bh)]);
+    }
+    const k=Math.min(bw/uw,bh/uh);                          // UNA sola escala: no deforma
+    const ox=bx+(bw-uw*k)/2, oy=by+(bh-uh*k)/2;             // centrada en la caja
+    return u.map(q=>[red(ox+(q[0]-x0)*k),red(oy+(q[1]-y0)*k)]);
   }
   /** Con Shift: la caja se vuelve cuadrada (conserva el signo del arrastre). */
   function cajaCuadrada(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.max(Math.abs(dx),Math.abs(dy));return [a[0]+(dx<0?-m:m),a[1]+(dy<0?-m:m)];}
+  /** Caja final al dibujar rectángulo/elipse.
+      Mayúscula fuerza cuadrado/círculo; un arrastre casi cuadrado (≤3 %) se ajusta solo en la elipse.
+      Devuelve {fin, ajustado}: `ajustado` true = el ajuste fue automático (hay que anunciarlo). */
+  const TOL_CASI_CUADRADO=0.03;
+  function cajaForma(forma,ini,fin,shift){
+    if(forma==='linea') return {fin,ajustado:false};
+    const w=Math.abs(fin[0]-ini[0]), h=Math.abs(fin[1]-ini[1]), m=Math.max(w,h);
+    if(!w||!h) return {fin,ajustado:false};
+    const casi=(m-w)/m<=TOL_CASI_CUADRADO&&(m-h)/m<=TOL_CASI_CUADRADO;
+    if(forma==='elipse'&&(shift||casi)) return {fin:cajaCuadrada(ini,fin).map(red),ajustado:casi&&!shift};
+    if(forma!=='elipse'&&shift)        return {fin:cajaCuadrada(ini,fin).map(red),ajustado:false};
+    return {fin,ajustado:false};
+  }
   /** Ajusta p para que el tramo a-p tenga un ángulo múltiplo de `paso` grados (mismo largo). */
   function ajustarAngulo(a,p,paso){
     const dx=p[0]-a[0],dy=p[1]-a[1],l=Math.hypot(dx,dy);if(!l)return [p[0],p[1]];
@@ -621,6 +641,6 @@
     }
     return {objeto:n,cambios:0};
   }
-  const api={ PAREJO,usaParejo,sepParejo,verticesForma,cajaCuadrada,ajustarAngulo,enderezarPunto,enderezarVertices,enderezar,LADOS_FORMA,LINEAS,RELLENOS,CAPAS,crearObjeto,migrarTrazos,mover,escalar,rotar,voltear,transformar,centroConjunto,aplicarEstilo,valorComun,esCerrado,caja,centro,geometria,objetoAPuntos,pasos,editarVertice,agregarVertice,quitarVertice,cortarLinea,borrarTramo,unirLineas,distanciaSegmento };
+  const api={ PAREJO,usaParejo,sepParejo,verticesForma,cajaCuadrada,cajaForma,ajustarAngulo,enderezarPunto,enderezarVertices,enderezar,LADOS_FORMA,LINEAS,RELLENOS,CAPAS,crearObjeto,migrarTrazos,mover,escalar,rotar,voltear,transformar,centroConjunto,aplicarEstilo,valorComun,esCerrado,caja,centro,geometria,objetoAPuntos,pasos,editarVertice,agregarVertice,quitarVertice,cortarLinea,borrarTramo,unirLineas,distanciaSegmento };
   if(typeof module!=='undefined'&&module.exports) module.exports=api; else raiz.Objetos=api;
 })(typeof self!=='undefined'?self:this);

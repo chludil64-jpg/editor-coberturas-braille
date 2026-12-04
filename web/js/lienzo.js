@@ -539,8 +539,12 @@
       ponerMedicion(Medir.describir('caja', { ancho: b[0] - ini[0], alto: b[1] - ini[1] }), mm);
       dibujar();
     } else if (arrastre.tipo === 'forma') {
-      const ini = arrastre.inicio, fin = arrastre.forma === 'linea' ? ajustarTramo(ini, mm, ev) : mm;
-      arrastre.fin = fin;
+      const ini = arrastre.inicio;
+      const r = arrastre.forma === 'linea'
+        ? { fin: ajustarTramo(ini, mm, ev), ajustado: false }
+        : Objetos.cajaForma(arrastre.forma, ini, mm, ev.shiftKey);
+      const fin = r.fin;
+      arrastre.fin = fin; arrastre.ajustado = r.ajustado;
       vistaPrevia = puntosForma(arrastre.forma, ini, fin);
       ponerMedicion(arrastre.forma === 'linea' ? Medir.describir('linea', { a: ini, b: fin }) : Medir.describir('caja', { ancho: fin[0] - ini[0], alto: fin[1] - ini[1] }),
         fin, arrastre.forma === 'linea' ? ini : null, arrastre.forma === 'linea' ? fin : null);
@@ -583,13 +587,14 @@
     }
     if (a.tipo === 'forma') {
       vistaPrevia = null;
-      const b=(a.forma==='linea'&&a.fin)?a.fin:(mm||a.inicio);
+      const b = a.fin || mm || a.inicio;
       // Sin arrastre no hay forma: evita objetos de 0 mm y pasos de historial inútiles.
       if (Math.hypot(b[0] - a.inicio[0], b[1] - a.inicio[1]) < 0.5) { dibujar(); App.anunciar('Arrastrá para dibujar la forma.'); return; }
       const datos=a.forma==='linea'?{vertices:[a.inicio,b]}:
         {x:Math.min(a.inicio[0],b[0]),y:Math.min(a.inicio[1],b[1]),ancho:Math.abs(b[0]-a.inicio[0]),alto:Math.abs(b[1]-a.inicio[1])};
       const nuevo = App.EditorObjetos.crear(a.forma,datos);
-      if (medidaFinal && nuevo) App.anunciar(`${nuevo.nombre} creado. ${medidaFinal}`);
+      if (a.ajustado && nuevo) App.anunciar(`Círculo ajustado a ${datos.ancho.toFixed(1)} × ${datos.alto.toFixed(1)} mm.`);
+      else if (medidaFinal && nuevo) App.anunciar(`${nuevo.nombre} creado. ${medidaFinal}`);
     } else if (a.tipo === 'mano') {
       const pts = Grilla.muestrearTrayecto(a.camino, pasoDibujo(), false);
       vistaPrevia = null;
