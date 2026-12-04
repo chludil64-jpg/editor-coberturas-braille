@@ -2,11 +2,11 @@
 
 Editor de braille y gráficos táctiles para la impresora Index Everest-D V4, con PDF de fondo para calzar cada texto sobre la tinta. Gratis, funciona sin internet y no hace falta instalar nada más.
 
-**[Descargar Editor Braille para Windows](https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/EditorBraille-portable-2.0.7.zip)**
+**[Descargar Editor Braille para Windows](https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/EditorBraille-portable-2.0.8.zip)**
 
-- Versión: **2.0.7**
-- Tamaño: **50,4 MB** (52.801.449 bytes)
-- SHA256: `b2ab71ce852540b28b48446638e33acab0e30aa2fd844722a3a6abbba207ba5a`
+- Versión: **2.0.8**
+- Tamaño: **50,4 MB** (52.796.073 bytes)
+- SHA256: `f1f1c8f45e38efb670793a89d2284d4e2c08a820a6c5af5617e9bdcfc96a03aa`
 
 > La versión, el tamaño y el SHA256 de arriba corresponden al zip generado el 19/11/2026 en `dist/`. Si volvés a empaquetar, `herramientas/empaquetar.ps1` imprime el SHA256 nuevo y `herramientas/generar_version_json.py` lo escribe en `version.json`: actualizá estos datos.
 
@@ -25,7 +25,7 @@ Editor de braille y gráficos táctiles para la impresora Index Everest-D V4, co
 
 ### Aviso de Windows SmartScreen
 
-El programa no está firmado digitalmente, así que Windows puede mostrar «Windows protegió su PC». Elegí **Más información → Ejecutar de todas formas**. Podés comprobar que el archivo es el original comparando el SHA256 de arriba (en PowerShell: `Get-FileHash .\EditorBraille-portable-2.0.7.zip`).
+El programa no está firmado digitalmente, así que Windows puede mostrar «Windows protegió su PC». Elegí **Más información → Ejecutar de todas formas**. Podés comprobar que el archivo es el original comparando el SHA256 de arriba (en PowerShell: `Get-FileHash .\EditorBraille-portable-2.0.8.zip`).
 
 ## Cómo actualizar
 
@@ -47,7 +47,7 @@ El programa no está firmado digitalmente, así que Windows puede mostrar «Wind
 Ya publicado en https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/version.json (no cambia de dirección entre versiones; en cada versión se reemplaza su contenido). Contenido actual:
 
 ```json
-{"version":"2.0.7","url":"https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/EditorBraille-portable-2.0.7.zip","sha256":"b2ab71ce852540b28b48446638e33acab0e30aa2fd844722a3a6abbba207ba5a","notas":"Activa la actualización automática desde el sitio de la SCyT."}
+{"version":"2.0.8","url":"https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/EditorBraille-portable-2.0.8.zip","sha256":"f1f1c8f45e38efb670793a89d2284d4e2c08a820a6c5af5617e9bdcfc96a03aa","notas":"Activa la actualización automática desde el sitio de la SCyT."}
 ```
 
 - `version`: número `X.Y.Z`; el programa ofrece actualizar solo si es mayor que el instalado.
