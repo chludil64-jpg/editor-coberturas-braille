@@ -132,7 +132,7 @@
       tijera: 'Clic sobre una línea para cortarla en dos en ese punto.',
       linea: 'Arrastrá desde el punto inicial hasta el final: se ve la línea completa y los puntos que se imprimirán. Mayúscula ajusta el ángulo de a 15°. Si queda a menos de 3° de horizontal o vertical se endereza sola (se desactiva en «Enderezar líneas casi rectas»).',
       polilinea: 'Cada clic agrega un vértice y se ve el trazo completo (línea fina con los vértices marcados) hasta el cursor. Mayúscula ajusta el ángulo de a 15°; los tramos casi rectos se enderezan solos. Para terminar: doble clic, Enter, o clic derecho y «Terminar polilínea»; queda elegida, con manijas para cambiar el tamaño. Escape cancela el trazo (otro Escape vuelve a Elegir y mover). También se puede escribir la lista de vértices en el panel de la herramienta.',
-      poligono: 'Elegí la forma (triángulo, cuadrado, rombo, pentágono, hexágono, octógono, polígono regular, estrella, flecha) y arrastrá sobre la hoja: se ve la forma completa y los puntos que se imprimirán. Al soltar queda elegida, con manijas para cambiar el tamaño, girarla y moverla. Mayúscula mantiene la proporción. Para ir punto por punto, elegí «Libre».',
+      poligono: 'Polígono regular: elegí la cantidad de lados (de 3 a 12; con 3 sale un triángulo, con 6 un hexágono) y arrastrá sobre la hoja: se ve la forma completa y los puntos que se imprimirán. La forma siempre sale regular, centrada en la caja que arrastrás; Mayúscula hace la caja cuadrada. Al soltar queda elegida, con manijas para cambiar el tamaño, girarla y moverla. Para ir punto por punto, elegí «Libre». Rectángulo y Elipse tienen su propia herramienta: con Mayúscula salen cuadrado y círculo.',
       poligonoLibre: 'Modo libre: cada clic agrega un vértice y se ve el trazo completo con los vértices marcados. Mayúscula ajusta el ángulo de a 15° y los tramos casi rectos se enderezan solos. Para cerrar la forma: clic en el primer punto, doble clic, Enter, o clic derecho y «Terminar» (hacen falta 3 vértices); queda elegida, con manijas. Escape cancela el trazo (otro Escape vuelve a Elegir y mover).',
       goma: 'Arrastrá sobre los puntos para borrarlos.',
       medir: 'Arrastrá sobre la hoja: se muestran la distancia (mm) y el ángulo. No crea nada. Con teclado: flechas mueven el cursor, Enter fija el primer y el segundo punto. M activa esta herramienta.'
@@ -158,7 +158,7 @@
     if (pl) {
       const g = Number(leer('braille-lados'));
       if (g >= 3 && g <= 12) pl.value = String(Math.round(g));
-      pl.addEventListener('change', () => { pl.value = String(Math.max(3, Math.min(12, Math.round(Number(pl.value)) || 5))); guardar('braille-lados', pl.value); });
+      pl.addEventListener('change', () => { pl.value = String(Math.max(3, Math.min(12, Math.round(Number(pl.value)) || 6))); guardar('braille-lados', pl.value); });
     }
     if (pe) {
       if (leer('braille-enderezar') === '0') pe.checked = false;

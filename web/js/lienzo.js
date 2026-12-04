@@ -118,10 +118,11 @@
   function esHerrVertices() { return App.ui.herramienta === 'polilinea' || App.ui.herramienta === 'poligono'; }
   // ---- Polígono por forma, enderezado y vista del trazo completo ----
   const elId = id => document.getElementById(id);
-  const NOMBRES_FORMA = { triangulo: 'Triángulo', cuadrado: 'Cuadrado', rombo: 'Rombo', pentagono: 'Pentágono', hexagono: 'Hexágono', octogono: 'Octógono', estrella: 'Estrella', flecha: 'Flecha' };
-  function formaElegida() { const s = elId('forma-poligono'); return s ? s.value : 'pentagono'; }
+  // Para crear sólo se ofrece el polígono regular (3 a 12 lados), como ElpicsPrint; las formas viejas (estrella, flecha, rombo) siguen abriéndose porque se guardan como polígonos.
+  const NOMBRES_FORMA = { 3: 'Triángulo', 5: 'Pentágono', 6: 'Hexágono', 8: 'Octógono' };
+  function formaElegida() { const s = elId('forma-poligono'); return s && (s.value === 'libre' || s.value === 'regular') ? s.value : 'regular'; }
   function esLibre() { return formaElegida() === 'libre'; }
-  function ladosForma() { return Math.max(3, Math.min(12, Math.round(Number(elId('poligono-lados') && elId('poligono-lados').value)) || 5)); }
+  function ladosForma() { return Math.max(3, Math.min(12, Math.round(Number(elId('poligono-lados') && elId('poligono-lados').value)) || 6)); }
   function enderezarActivo() { const c = elId('enderezar-auto'); return !c || c.checked; }
   /** Punto final de un tramo que sale de `a`: Mayúscula ajusta a múltiplos de 15°; si no, se endereza si queda a menos de 3° del eje. */
   function ajustarTramo(a, p, ev) {
@@ -578,7 +579,7 @@
       vistaPrevia = null;
       const b = a.fin || a.inicio;
       if (!a.vertices || Math.abs(b[0] - a.inicio[0]) < 1 || Math.abs(b[1] - a.inicio[1]) < 1) { dibujar(); App.anunciar('Arrastrá en diagonal para dibujar la forma completa.'); return; }
-      const nombre = a.forma === 'regular' ? `Polígono de ${a.lados} lados` : NOMBRES_FORMA[a.forma] || 'Polígono';
+      const nombre = NOMBRES_FORMA[a.lados] ? `${NOMBRES_FORMA[a.lados]} regular` : `Polígono regular de ${a.lados} lados`;
       App.EditorObjetos.crear('poligono', { nombre, vertices: a.vertices, cerrado: true });
       if (App.elegirHerramienta) App.elegirHerramienta('seleccionar');
       App.anunciar(`${nombre} creado y elegido: arrastrá las manijas para cambiar el tamaño o girarlo. ${medidaFinal || ''}`);

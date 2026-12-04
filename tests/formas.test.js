@@ -6,6 +6,8 @@ const O = require('../web/js/objetos.js');
 const caja = v => ({ x0: Math.min(...v.map(q => q[0])), x1: Math.max(...v.map(q => q[0])), y0: Math.min(...v.map(q => q[1])), y1: Math.max(...v.map(q => q[1])) });
 const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
 
+// Compatibilidad: estrella, flecha, rombo y los nombres con preset ya no se ofrecen para crear (ver el selector de Polígono),
+// pero verticesForma los sigue entendiendo y los proyectos viejos guardan sus vértices, así que se abren y se dibujan igual.
 test('formas: cantidad de vértices', () => {
   const casos = { triangulo: 3, pentagono: 5, hexagono: 6, octogono: 8, cuadrado: 4, rombo: 4, estrella: 10, flecha: 7 };
   for (const [f, n] of Object.entries(casos)) {
@@ -117,4 +119,90 @@ test('enderezar objeto: línea, rectángulo casi recto y objeto ya recto', () =>
   assert.equal(O.enderezar(rect, 5).objeto.rotacion, 0);
   assert.equal(O.enderezar(O.crearObjeto('rectangulo', { id: 'c', x: 0, y: 0, ancho: 20, alto: 10, rotacion: 30 }), 5).cambios, 0);
   assert.equal(O.enderezar(O.crearObjeto('linea', { id: 'd', vertices: [[0, 0], [50, 0]] }), 5).cambios, 0);
+});
+
+test('Polígono: sólo se ofrece «regular» (3 a 12 lados) y «libre»; sin estrella, flecha, rombo ni presets', () => {
+  const fs = require('node:fs'), html = fs.readFileSync(require('node:path').join(__dirname, '..', 'web', 'index.html'), 'utf8');
+  const sel = html.match(/<select id="forma-poligono">([\s\S]*?)<\/select>/)[1];
+  assert.deepEqual([...sel.matchAll(/value="([^"]+)"/g)].map(x => x[1]), ['regular', 'libre']);
+  assert.ok(!/estrella|flecha|rombo|tri[aá]ngulo|cuadrado|pent[aá]gono|hex[aá]gono|oct[aá]gono/i.test(sel));
+  const lados = html.match(/<input[^>]*id="poligono-lados"[^>]*>/)[0];
+  assert.ok(/min="3"/.test(lados) && /max="12"/.test(lados) && /value="6"/.test(lados));
+});
+test('proyecto viejo con estrella, flecha y rombo: se abre y se dibuja', () => {
+  const m = { entrePuntos: 2, grilla: { px: 2.05, py: 2.02 } };
+  for (const f of ['estrella', 'flecha', 'rombo']) {
+    const o = O.crearObjeto('poligono', { id: f, vertices: O.verticesForma(f, [20, 20], [70, 70]) });
+    const p = O.objetoAPuntos(JSON.parse(JSON.stringify(o)), m);
+    assert.ok(p.length > 12, f);
+  }
+});
+
+// ---- Trazado fiel en la grilla de la impresora ----
+const M = { entrePuntos: 2, grilla: { px: 2.05, py: 2.02 } };
+const obj = (tipo, d) => O.crearObjeto(tipo, Object.assign({ id: 'x' }, d));
+const puntos = o => O.objetoAPuntos(o, M);
+const celdas = p => p.map(q => [Math.round(q[0] / 2.05), Math.round(q[1] / 2.02)]);
+const clave = c => c.join(',');
+// Distancia máxima de un punto al reflejo más cercano (cero = figura idéntica a su espejo).
+function asimetria(p, eje) {
+  const k = eje === 'x' ? 0 : 1, lo = Math.min(...p.map(q => q[k])), hi = Math.max(...p.map(q => q[k])), c = (lo + hi) / 2;
+  const ref = p.map(q => (k === 0 ? [2 * c - q[0], q[1]] : [q[0], 2 * c - q[1]]));
+  return Math.max(...ref.map(r => Math.min(...p.map(q => Math.hypot(q[0] - r[0], q[1] - r[1])))));
+}
+const brechas = p => p.map((q, i) => Math.hypot(q[0] - p[(i + 1) % p.length][0], q[1] - p[(i + 1) % p.length][1]));
+
+test('círculo y elipse: simétricos en x e y, sin duplicados ni huecos, en varias posiciones y tamaños', () => {
+  const casos = [[20, 20, 40, 40], [20, 20, 60, 30], [13.3, 7.1, 25.2, 63.4], [51.7, 33.9, 90.1, 44.4], [10, 10, 12, 12]];
+  for (const [x, y, w, h] of casos) for (const sep of [2.4, 2.8, 3.2]) {
+    const p = puntos(obj('elipse', { x, y, ancho: w, alto: h, separacionParejo: sep }));
+    const id = `${w}x${h} sep ${sep}`;
+    assert.ok(asimetria(p, 'x') < 0.01 && asimetria(p, 'y') < 0.01, `asimetría ${id}`);
+    assert.equal(new Set(p.map(q => q.join(','))).size, p.length, `duplicados ${id}`);
+    const d = brechas(p);
+    assert.ok(Math.min(...d) >= 2.0 && Math.max(...d) <= 3.6, `separación ${id}: ${Math.min(...d)}–${Math.max(...d)}`);
+  }
+});
+test('elipse girada 90°: también simétrica; con otro giro usa el trazo común', () => {
+  const p90 = puntos(obj('elipse', { x: 20, y: 20, ancho: 60, alto: 30, rotacion: 90 }));
+  assert.ok(asimetria(p90, 'x') < 0.01 && asimetria(p90, 'y') < 0.01);
+  assert.ok(puntos(obj('elipse', { x: 20, y: 20, ancho: 60, alto: 30, rotacion: 30 })).length > 20);
+});
+test('círculo: queda a menos de 1,5 mm del círculo ideal y centrado a media celda como mucho', () => {
+  const p = puntos(obj('elipse', { x: 20, y: 20, ancho: 40, alto: 40 }));
+  for (const q of p) assert.ok(Math.abs(Math.hypot(q[0] - 40, q[1] - 40) - 20) < 1.5);
+});
+test('polígono regular: cada vértice tiene su punto (ancla) y la figura es simétrica en x', () => {
+  for (let n = 3; n <= 12; n++) for (const L of [30, 50, 83.3]) {
+    const v = O.verticesForma('regular', [11.3, 9.1], [11.3 + L, 9.1 + L], n);
+    const p = puntos(obj('poligono', { vertices: v })), c = new Set(celdas(p).map(clave));
+    for (const q of v) {
+      const i = Math.round(q[0] / 2.05), j = Math.round(q[1] / 2.02);
+      let ok = false; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) ok = ok || c.has(clave([i + a, j + b]));
+      assert.ok(ok, `n=${n} L=${L}: falta la esquina ${q}`);
+    }
+    assert.ok(asimetria(p, 'x') < 0.01, `n=${n} L=${L}: asimetría ${asimetria(p, 'x')}`);
+    assert.equal(new Set(p.map(q => q.join(','))).size, p.length, `duplicados n=${n} L=${L}`);
+    assert.ok(Math.max(...brechas(p)) <= 3.6, `huecos n=${n} L=${L}`);
+  }
+});
+test('hexágono de 50 mm y triángulo de 50 mm: simétricos (hexágono también en y)', () => {
+  const h = puntos(obj('poligono', { vertices: O.verticesForma('regular', [20, 20], [70, 70], 6) }));
+  assert.ok(asimetria(h, 'x') < 0.01 && asimetria(h, 'y') < 0.01);
+  const t = puntos(obj('poligono', { vertices: O.verticesForma('regular', [20, 20], [70, 70], 3) }));
+  assert.ok(asimetria(t, 'x') < 0.01);
+});
+test('Comprobar: avisa si una forma mide menos de 5 mm (círculo, polígono regular); una de 8 mm no', () => {
+  const G = require('../web/js/grilla.js');
+  const perfil = { codificador: 'grilla', grilla: { paso_x_mm: 2.05, paso_y_mm: 2.02 }, margenes_mm: { izquierdo: 0, derecho: 0, superior: 0, inferior: 0 } };
+  const objetos = [
+    obj('elipse', { id: 'c4', nombre: 'Círculo', x: 10, y: 10, ancho: 4, alto: 4 }),
+    obj('poligono', { id: 'h4', nombre: 'Hexágono', vertices: O.verticesForma('regular', [30, 10], [34, 14], 6) }),
+    obj('elipse', { id: 'c8', nombre: 'Círculo grande', x: 50, y: 10, ancho: 8, alto: 8 })
+  ];
+  const pag = { ancho: 100, alto: 60, cuadros: [], trazos: [], objetos };
+  const a = G.avisos(pag, G.calcularPagina(pag, { medidas: M }), perfil);
+  assert.ok(a.some(x => x.id === 'c4' && /mm de diámetro/.test(x.mensaje)));
+  assert.ok(a.some(x => x.id === 'h4' && /mm de diámetro/.test(x.mensaje)));
+  assert.ok(!a.some(x => x.id === 'c8' && /mm de diámetro/.test(x.mensaje)));
 });

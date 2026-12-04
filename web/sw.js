@@ -1,7 +1,7 @@
 // Service worker mÃ­nimo: permite instalar la app. Network-first (usa siempre la
 // versiÃ³n nueva si el servidor estÃ¡ prendido) y nunca guarda /api/*.
 // Subir VERSION cada vez que cambie la cÃ¡scara: en "activate" se borran los cachÃ©s de versiones viejas.
-const VERSION = "22";
+const VERSION = "23";
 const PREFIJO = "editor-braille-";
 const CACHE = PREFIJO + "v" + VERSION;
 const CASCARA = ["./", "index.html", "estilos.css", "tema.css", "manifest.webmanifest",

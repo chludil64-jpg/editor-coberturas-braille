@@ -138,8 +138,8 @@
         <label class="campo-pref" title="Paso entre puntos"><span class="pref" aria-hidden="true">Paso</span><span class="solo-lector">Paso entre puntos (mm)</span><input type="number" id="paso-dibujo" step="0.1" min="1" value="2"><span class="suf" aria-hidden="true">mm</span></label>
         <label class="campo-pref" title="Radio de la goma"><span class="pref" data-icono="eraser" aria-hidden="true"></span><span class="solo-lector">Radio de la goma (mm)</span><input type="number" id="radio-goma" step="0.5" min="0.5" value="2"><span class="suf" aria-hidden="true">mm</span></label>
       </div>
-      <div class="fila"><label>Forma <select id="forma-poligono"><option value="triangulo">Triángulo</option><option value="cuadrado">Cuadrado</option><option value="rombo">Rombo</option><option value="pentagono" selected>Pentágono</option><option value="hexagono">Hexágono</option><option value="octogono">Octógono</option><option value="regular">Polígono regular (elegir lados)</option><option value="estrella">Estrella (5 puntas)</option><option value="flecha">Flecha</option><option value="libre">Libre (punto por punto)</option></select></label></div>
-      <div class="fila"><label class="campo-pref" title="Cantidad de lados"><span class="pref" aria-hidden="true">Lados</span><span class="solo-lector">Cantidad de lados (de 3 a 12)</span><input type="number" id="poligono-lados" min="3" max="12" step="1" value="5"></label></div>
+      <div class="fila"><label>Forma <select id="forma-poligono"><option value="regular" selected>Polígono regular (de 3 a 12 lados)</option><option value="libre">Libre (punto por punto)</option></select></label></div>
+      <div class="fila"><label class="campo-pref" title="Cantidad de lados"><span class="pref" aria-hidden="true">Lados</span><span class="solo-lector">Cantidad de lados (de 3 a 12)</span><input type="number" id="poligono-lados" min="3" max="12" step="1" value="6"></label></div>
       <div class="fila"><label><input type="checkbox" id="enderezar-auto" checked> Enderezar líneas casi rectas</label></div>
       <div class="fila"><label title="Reparte los puntos de círculos, elipses y polígonos con separación pareja y deja siempre un punto en cada esquina"><input type="checkbox" id="parejo-dibujo" checked> Contorno parejo</label>
         <label class="campo-pref" title="Separación entre puntos del contorno parejo"><span class="pref" aria-hidden="true">Sep.</span><span class="solo-lector">Separación entre puntos del contorno (mm)</span><input type="number" id="separacion-parejo" step="0.1" min="2.4" max="3.2" value="2.8"><span class="suf" aria-hidden="true">mm</span></label></div>
@@ -593,7 +593,7 @@
         <tr><th scope="row">Insertar o +</th><td>Con Editar vértices: agregar un vértice después del elegido</td></tr>
         <tr><th scope="row">Supr</th><td>Borrar el elemento o el vértice elegido</td></tr>
         <tr><th scope="row">Enter / doble clic (lienzo)</th><td>Terminar la polilínea o cerrar el polígono que se está dibujando</td></tr>
-        <tr><th scope="row">Mayúscula (al dibujar)</th><td>Línea, polilínea y polígono libre: ajusta el ángulo a múltiplos de 15°. Polígono por forma: mantiene la proporción</td></tr>
+        <tr><th scope="row">Mayúscula (al dibujar)</th><td>Línea, polilínea y polígono libre: ajusta el ángulo a múltiplos de 15°. Polígono regular, rectángulo y elipse: la caja se vuelve cuadrada (cuadrado y círculo)</td></tr>
         <tr><th scope="row">Enderezar</th><td>Botón en Propiedades (Transformar) o en el menú de clic derecho: endereza los tramos a menos de 5° de horizontal o vertical</td></tr>
         <tr><th scope="row">Escape</th><td>Cancelar el trazo que se está dibujando; si no hay trazo, soltar el elemento o volver a Elegir y mover</td></tr>
         <tr><th scope="row">Tecla de menú o Mayús+F10</th><td>Menú de acciones del elemento</td></tr>
