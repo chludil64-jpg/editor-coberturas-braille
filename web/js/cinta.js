@@ -9,7 +9,7 @@
   if (!header) return;
 
   const HERRAMIENTAS = [
-    ['seleccionar', 'Elegir y mover', 'V'], ['linea', 'Línea'], ['polilinea', 'Polilínea'], ['poligono', 'Polígono'],
+    ['seleccionar', 'Elegir y mover', 'V'], ['linea', 'Línea'], ['polilinea', 'Polilínea'],
     ['rectangulo', 'Rectángulo'], ['elipse', 'Elipse'], ['punto', 'Punto'], ['mano', 'Mano alzada'],
     ['lazo', 'Lazo magnético', 'L'], ['editar-vertices', 'Editar vértices'], ['borrar-linea', 'Borrar línea'],
     ['tijera', 'Tijera'], ['goma', 'Goma'], ['medir', 'Medir', 'M']
@@ -38,7 +38,7 @@
     ]],
     ['dibujar', 'Dibujar', [
       ['Elegir', ['@seleccionar']],
-      ['Formas', ['@linea', '@polilinea', '@poligono', '@rectangulo', '@elipse', '@punto', '@mano']],
+      ['Formas', ['@linea', '@polilinea', '@rectangulo', '@elipse', '@punto', '@mano']],
       ['Mapas', ['@lazo']],
       ['Medir', ['@medir']],
       ['Corregir', ['@editar-vertices', '@borrar-linea', '@tijera', '@goma', 'btn-unir-lineas']]

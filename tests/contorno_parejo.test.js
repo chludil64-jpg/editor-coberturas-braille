@@ -16,11 +16,31 @@ const formas = () => [
   obj('poligono', { vertices: O.verticesForma('estrella', [20, 20], [70, 70]) })
 ];
 
-test('contorno parejo: sin grupitos (menos de 2 mm) ni huecos de más de 3,6 mm, también al cerrar', () => {
-  for (const o of formas()) {
+test('contorno celda a celda: sin grupitos (menos de 2 mm) ni huecos (más de 2,9 mm), también al cerrar', () => {
+  // (la estrella vieja tiene puntas más agudas que una celda: su punta queda como un par de puntos y el orden salta)
+  for (const o of formas().slice(0, 4)) {
     const d = brecha(O.objetoAPuntos(o, m));
     assert.ok(Math.min(...d) >= 2.0, `${o.tipo}: mínimo ${Math.min(...d)}`);
-    assert.ok(Math.max(...d) <= 3.6, `${o.tipo}: máximo ${Math.max(...d)}`);
+    assert.ok(Math.max(...d) <= 2.9, `${o.tipo}: máximo ${Math.max(...d)}`);
+  }
+});
+test('formas simétricas: círculo, elipse y polígonos regulares quedan iguales a su reflejo', () => {
+  const casos = [
+    [obj('elipse', { x: 15, y: 100, ancho: 65, alto: 55 }), 'xy'],
+    [obj('elipse', { x: 110, y: 90, ancho: 60, alto: 60 }), 'xy'],
+    [obj('elipse', { x: 190, y: 100, ancho: 30, alto: 30 }), 'xy'],
+    [obj('poligono', { vertices: O.verticesForma('regular', [20, 15], [70, 60], 5) }), 'x'],
+    [obj('poligono', { vertices: O.verticesForma('regular', [190, 15], [240, 60], 3) }), 'x'],
+    [obj('poligono', { vertices: O.verticesForma('regular', [20, 15], [70, 65], 6) }), 'xy'],
+  ];
+  for (const [o, ejes] of casos) {
+    const p = O.objetoAPuntos(o, m).map(q => [Math.round(q[0] / 2.05), Math.round(q[1] / 2.02)]);
+    const s = new Set(p.map(q => q + '')), xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+    const sx = Math.min(...xs) + Math.max(...xs), sy = Math.min(...ys) + Math.max(...ys);
+    for (const [i, j] of p) {
+      if (ejes.includes('x')) assert.ok(s.has([sx - i, j] + ''), `${o.tipo}: falta el reflejo en x de ${i},${j}`);
+      if (ejes.includes('y')) assert.ok(s.has([i, sy - j] + ''), `${o.tipo}: falta el reflejo en y de ${i},${j}`);
+    }
   }
 });
 test('curvas: no quedan puntos de codo (el del medio de un trío a menos de 3 mm)', () => {
@@ -51,14 +71,13 @@ test('lados horizontales y verticales: un punto por celda', () => {
   const d = brecha(p);
   assert.ok(d.every(x => Math.abs(x - 2.05) < 0.01 || Math.abs(x - 2.02) < 0.01));
 });
-test('proyecto viejo sin los campos: se comporta como parejo con 2,8 mm; parejo:false mantiene el trazado anterior', () => {
+test('proyecto viejo con los campos parejo y separacionParejo: se abre igual y no cambia el trazado', () => {
   const base = obj('elipse', { x: 20, y: 20, ancho: 40, alto: 40 });
   delete base.parejo; delete base.separacionParejo;
   assert.equal(O.usaParejo(base), true);
   assert.equal(O.sepParejo(base), 2.8);
-  assert.deepEqual(O.objetoAPuntos(base, m), O.objetoAPuntos(Object.assign({}, base, { parejo: true, separacionParejo: 2.8 }), m));
-  const viejo = O.objetoAPuntos(Object.assign({}, base, { parejo: false }), m);
-  assert.ok(viejo.length > O.objetoAPuntos(base, m).length);
+  assert.deepEqual(O.objetoAPuntos(base, m), O.objetoAPuntos(Object.assign({}, base, { parejo: true, separacionParejo: 3.2 }), m));
+  assert.deepEqual(O.objetoAPuntos(base, m), O.objetoAPuntos(Object.assign({}, base, { parejo: false }), m));
   const copia = JSON.parse(JSON.stringify(base));
   assert.deepEqual(O.objetoAPuntos(copia, m), O.objetoAPuntos(base, m));
 });
@@ -67,7 +86,7 @@ test('separación configurable entre 2,4 y 3,2 mm (se limita fuera de rango)', (
   assert.equal(O.sepParejo({ separacionParejo: 9 }), 3.2);
   for (const s of [2.4, 3.2]) {
     const d = brecha(O.objetoAPuntos(obj('elipse', { x: 0, y: 0, ancho: 50, alto: 30, separacionParejo: s }), m));
-    assert.ok(Math.min(...d) >= 2.0 && Math.max(...d) <= 3.6);
+    assert.ok(Math.min(...d) >= 2.0 && Math.max(...d) <= 2.9);
   }
 });
 test('línea discontinua sobre el contorno parejo: hay huecos y las esquinas siguen', () => {

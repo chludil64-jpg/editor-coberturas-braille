@@ -160,20 +160,20 @@
   function cortarLinea(o,i,p){if(o.tipo!=='polilinea'&&o.tipo!=='linea')throw Error('Elegí una línea abierta');const a=agregarVertice(o,i,p),primero=copiar(a),segundo=copiar(a);primero.tipo=segundo.tipo='polilinea';primero.vertices=a.vertices.slice(0,i+2);segundo.vertices=a.vertices.slice(i+1);return [primero,segundo];}
   function borrarTramo(o,i){if(!['linea','polilinea'].includes(o.tipo)||i<0||i>=o.vertices.length-1)throw Error('Tramo inválido');const n=o.vertices,partes=[n.slice(0,i+1),n.slice(i+1)].filter(v=>v.length>=2);return partes.map(v=>crearObjeto('polilinea',{...o,vertices:v}));}
   function unirLineas(a,b,tolerancia=3){if(!['linea','polilinea'].includes(a.tipo)||!['linea','polilinea'].includes(b.tipo))throw Error('Elegí dos líneas abiertas');let av=a.vertices.slice(),bv=b.vertices.slice(),pares=[[0,0],[0,1],[1,0],[1,1]].map(([i,j])=>({i,j,d:Math.hypot(av[i?av.length-1:0][0]-bv[j?bv.length-1:0][0],av[i?av.length-1:0][1]-bv[j?bv.length-1:0][1])})).sort((x,y)=>x.d-y.d);const q=pares[0];if(q.d>tolerancia)throw Error('Los extremos están demasiado lejos');if(q.i===0)av.reverse();if(q.j===1)bv.reverse();return crearObjeto('polilinea',{...a,vertices:av.concat(bv.slice(1)),grupo:a.grupo===b.grupo?a.grupo:null});}
-  /* ---- Contorno parejo ----
-     Elige los puntos de un contorno cerrado recorriendo la forma ideal por longitud de arco: busca una
-     separación pareja S (por defecto 2,8 mm), ajusta cada punto a la celda de la grilla de la impresora
-     y resuelve la mejor combinación de celdas con programación dinámica (separación casi igual a S y
-     poca distancia a la curva). Los vértices que son esquinas (giro de 20° o más) siempre conservan su
-     punto y cada lado se reparte de forma pareja entre esquinas. Los tramos que quedan exactamente
-     horizontales o verticales se trazan con un punto por celda (2,02 o 2,05 mm): es lo más parejo que
-     permite la grilla, porque un paso doble mide 4,1 mm y supera el hueco máximo.
-     Campos del objeto (opcionales, un proyecto viejo sin ellos usa los valores por defecto):
-     parejo (true por defecto) y separacionParejo (mm, de 2,4 a 3,2; 2,8 por defecto). */
-  const PAREJO = Object.freeze({ separacion: 2.8, sepMin: 2.4, sepMax: 3.2, min: 2.3, max: 3.6, lambda: 0.5, emax: 1.25, giro: 20 });
+  /* ---- Contorno de formas cerradas en la grilla de la impresora ----
+     La impresora sólo pone puntos en una grilla fija (2,05 × 2,02 mm), así que el contorno se arma con
+     la celda más cercana a la forma ideal, celda por celda (pasos de 2,02, 2,05 o 2,88 mm), sin grupitos
+     ni huecos:
+     - Círculo y elipse: se resuelve un cuadrante con el centro anclado a una celda o media celda y los
+       otros tres son su reflejo; la figura sale idéntica a su espejo y sin muescas en los extremos.
+     - Polígonos, rectángulos y polilíneas cerradas: cada esquina (giro de 20° o más) se ancla a una celda
+       de forma simétrica respecto del centro y siempre tiene su punto; los lados van de esquina a esquina
+       por la celda más cercana a la recta, y un lado espejo de otro se obtiene reflejándolo.
+     Los campos viejos parejo y separacionParejo se aceptan pero ya no cambian el trazado. */
+  const PAREJO = Object.freeze({ separacion: 2.8, sepMin: 2.4, sepMax: 3.2, giro: 20 });
   const usaParejo = o => !!o && o.parejo !== false;
   const sepParejo = o => { const s = Number(o && o.separacionParejo); return Number.isFinite(s) && s > 0 ? Math.min(PAREJO.sepMax, Math.max(PAREJO.sepMin, s)) : PAREJO.separacion; };
-  const cacheParejo = new Map();
+  const cacheContorno = new Map();
 
   function cadena(pts, cerrada) {
     const n = pts.length, m = cerrada ? n : n - 1, cum = [0];
@@ -185,78 +185,6 @@
     while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (c.cum[mid] <= s) lo = mid; else hi = mid - 1; }
     const a = c.pts[lo], b = c.pts[(lo + 1) % c.n], l = c.cum[lo + 1] - c.cum[lo], t = l ? Math.min(1, Math.max(0, (s - c.cum[lo]) / l)) : 0;
     return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, lo];
-  }
-  // Distancia de un punto a la curva, mirando solo los segmentos cercanos al arco s.
-  function distCurva(c, x, y, idx) {
-    const r = c.m <= 24 ? c.m : Math.ceil(2.6 / (c.L / c.m || 1)) + 1;
-    let d = Infinity;
-    for (let k = -r; k <= r; k++) {
-      let i = idx + k;
-      if (c.cerrada) i = ((i % c.m) + c.m) % c.m; else if (i < 0 || i >= c.m) continue;
-      const a = c.pts[i], b = c.pts[(i + 1) % c.n], dx = b[0] - a[0], dy = b[1] - a[1];
-      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-      const e = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
-      if (e < d) d = e;
-    }
-    return d;
-  }
-  function candidatas(c, s, px, py, fijo) {
-    if (fijo) return [{ i: fijo[0], j: fijo[1], e: 0 }];
-    const q = enArco(c, s), i0 = Math.round(q[0] / px), j0 = Math.round(q[1] / py), lista = [];
-    for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) {
-      const e = distCurva(c, (i0 + di) * px, (j0 + dj) * py, q[2]);
-      if (e <= PAREJO.emax || (!di && !dj)) lista.push({ i: i0 + di, j: j0 + dj, e });
-    }
-    lista.sort((a, b) => a.e - b.e);
-    return lista.slice(0, 9);
-  }
-  // Costo de pasar de una celda a la siguiente: parejo respecto de la separación buscada.
-  function costoPaso(p, q, Sm, px, py) {
-    const d = Math.hypot((p.i - q.i) * px, (p.j - q.j) * py);
-    if (d < 1.9) return 1e4;
-    let c = (d - Sm) * (d - Sm);
-    if (d > PAREJO.max) c += 50 * (d - PAREJO.max);
-    return c;
-  }
-  // Programación dinámica sobre las candidatas de cada punto; devuelve [costo, camino].
-  function resolverDP(cand, Sm, px, py, cierra) {
-    const n = cand.length, lam = PAREJO.lambda;
-    let mejor = null;
-    const inicios = cierra ? cand[0] : [cand[0][0]];
-    for (const c0 of inicios) {
-      let costos = [lam * c0.e * c0.e], previos = [[null]], capaAnterior = [c0];
-      const prev = [];
-      for (let k = 1; k < n; k++) {
-        const act = cand[k], nuevo = [], ref = [];
-        for (let a = 0; a < act.length; a++) {
-          let m = Infinity, mi = 0;
-          for (let b = 0; b < capaAnterior.length; b++) {
-            const v = costos[b] + costoPaso(capaAnterior[b], act[a], Sm, px, py);
-            if (v < m) { m = v; mi = b; }
-          }
-          nuevo.push(m + lam * act[a].e * act[a].e); ref.push(mi);
-        }
-        prev.push(ref); costos = nuevo; capaAnterior = act;
-      }
-      let fin = 0, mf = Infinity;
-      for (let b = 0; b < capaAnterior.length; b++) {
-        const v = costos[b] + (cierra ? costoPaso(capaAnterior[b], c0, Sm, px, py) : 0);
-        if (v < mf) { mf = v; fin = b; }
-      }
-      if (!mejor || mf < mejor[0]) {
-        const camino = new Array(n); let b = fin;
-        for (let k = n - 1; k >= 0; k--) { camino[k] = k === 0 ? c0 : cand[k][b]; if (k > 0) b = prev[k - 1][b]; }
-        mejor = [mf, camino];
-      }
-    }
-    return mejor;
-  }
-  // Tramo entre dos esquinas: ruta celda a celda (Bresenham) cuando queda exacto horizontal o vertical.
-  function rectaCeldas(A, B) {
-    const ruta = []; let cx = A[0], cy = A[1];
-    const dx = Math.abs(B[0] - A[0]), dy = -Math.abs(B[1] - A[1]), sx = A[0] < B[0] ? 1 : -1, sy = A[1] < B[1] ? 1 : -1; let err = dx + dy;
-    for (;;) { ruta.push([cx, cy]); if (cx === B[0] && cy === B[1]) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; cx += sx; } if (e2 <= dx) { err += dx; cy += sy; } }
-    return ruta;
   }
   function esquinas(v, cerrado) {
     const n = v.length, res = new Array(n).fill(false), lim = Math.cos(PAREJO.giro * Math.PI / 180);
@@ -276,227 +204,132 @@
     }
     return a;
   }
-  /* Círculo y elipse simétricos: el centro se ancla a una celda y se resuelve UN cuadrante (muestreo por
-     longitud de arco real, puntos parejos, cada punto en la mejor celda); los otros tres son su reflejo
-     en x e y. Así la figura sale idéntica a su espejo, sin puntos duplicados ni grupitos. Los puntos sobre
-     los ejes (los 4 extremos) quedan en su propia celda. Sólo con giro 0° o 90° (si no, devuelve null y se
-     usa el trazo común). Devuelve { lista, perimetro, caja } o null si la figura es demasiado chica. */
-  function elipseSimetrica(o, px, py, S) {
+  const adyacentes = (p, q) => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1])) <= 1;
+  /* Deja un camino de celdas «fino»: sin repetidas y sin la celda de un codo (si sus dos vecinas ya se
+     tocan, sobra). Entre varias que sobran se quita la más alejada de la forma ideal (err). Las celdas
+     protegidas (esquinas y extremos) nunca se quitan. */
+  function adelgazar(c, cerrada, protegida, err) {
+    let a = [];
+    for (const p of c) { const u = a[a.length - 1]; if (!u || u[0] !== p[0] || u[1] !== p[1]) a.push(p); }
+    if (cerrada) while (a.length > 1 && a[0][0] === a[a.length - 1][0] && a[0][1] === a[a.length - 1][1]) a.pop();
+    for (;;) {
+      let k = -1, peor = -Infinity;
+      const ini = cerrada ? 0 : 1, fin = cerrada ? a.length : a.length - 1;
+      if (a.length <= (cerrada ? 3 : 2)) break;
+      for (let i = ini; i < fin; i++) {
+        if (protegida && protegida(a[i])) continue;
+        const p = a[(i + a.length - 1) % a.length], q = a[(i + 1) % a.length];
+        if (!adyacentes(p, q)) continue;
+        const e = err ? err(a[i]) : 0;
+        if (e > peor + 1e-9) { peor = e; k = i; }
+      }
+      if (k < 0) break;
+      a.splice(k, 1);
+    }
+    return a;
+  }
+  /* Círculo y elipse con giro 0° o 90°: un cuadrante y sus tres reflejos. Devuelve celdas [i,j] o null. */
+  function elipseCeldas(o, px, py) {
     const rot = ((((o.rotacion || 0) % 180) + 180) % 180);
     if (rot > 1e-6 && Math.abs(rot - 90) > 1e-6) return null;
     const Rx = (rot < 45 ? o.ancho : o.alto) / 2, Ry = (rot < 45 ? o.alto : o.ancho) / 2;
-    const cx = o.x + o.ancho / 2, cy = o.y + o.alto / 2, ci = Math.round(2 * cx / px) / 2, cj = Math.round(2 * cy / py) / 2;   // centro en celda o media celda
-    const mi = ci % 1 ? 0.5 : 0, mj = cj % 1 ? 0.5 : 0;   // desplazamiento mínimo de un punto respecto de cada eje
-    const N = 240, P = [], cum = [0];
-    for (let t = 0; t <= N; t++) { const a = t * Math.PI / 2 / N; P.push([Rx * Math.cos(a), Ry * Math.sin(a)]); if (t) cum.push(cum[t - 1] + Math.hypot(P[t][0] - P[t - 1][0], P[t][1] - P[t - 1][1])); }
-    const Lq = cum[N], nq0 = Math.round(Lq / S);
-    if (nq0 < 2) return null;
-    const en = s => { let k = 0; while (k < N - 1 && cum[k + 1] < s) k++; const l = cum[k + 1] - cum[k], f = l ? (s - cum[k]) / l : 0; return [P[k][0] + (P[k + 1][0] - P[k][0]) * f, P[k][1] + (P[k + 1][1] - P[k][1]) * f]; };
-    const dCurva = (x, y) => { let d = Infinity; for (let k = 0; k < N; k++) d = Math.min(d, distanciaSegmento(x, y, P[k], P[k + 1])); return d; };
-    const intento = nq => {
-      const Sm = Lq / nq, cand = [];
-      for (let k = 0; k <= nq; k++) {
-        const q = en(k * Sm), i0 = Math.round(q[0] / px - mi) + mi, j0 = Math.round(q[1] / py - mj) + mj, l = [];
-        for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) {
-          const i = i0 + di, j = j0 + dj;
-          if (i < mi || j < mj || (k === 0 && j !== mj) || (k === nq && i !== mi)) continue;   // extremos sobre los ejes; el resto, dentro del cuadrante
-          if (k > 0 && k < nq && (i === mi || j === mj)) continue;                           // los ejes son sólo para los extremos
-          l.push({ i, j, e: dCurva(i * px, j * py) });
-        }
-        l.sort((a, b) => a.e - b.e);
-        cand.push(l.filter((c, n) => n === 0 || c.e <= PAREJO.emax).slice(0, 7));
-      }
-      let mejor = null;
-      for (const c0 of cand[0]) { const r = resolverDP([[c0]].concat(cand.slice(1)), Sm, px, py, false); if (r && (!mejor || r[0] < mejor[0])) mejor = r; }
-      if (!mejor) return null;
-      const lista = [], vis = new Set();
-      const poner = (i, j, s) => { const c = i + ',' + j; if (!vis.has(c)) { vis.add(c); lista.push({ i, j, s, esq: false }); } };
-      const cam = mejor[1].map((q, k) => ({ i: q.i, j: q.j, s: k * Sm })), dd = (a, b) => Math.hypot((a.i - b.i) * px, (a.j - b.j) * py);
-      for (let vuelta = 0; vuelta < 40; vuelta++) {   // huecos de más de 3,6 mm: se inserta la celda más cercana a la curva (en el cuadrante, así el reflejo también la lleva)
-        let g = -1, gd = PAREJO.max;
-        for (let k = 0; k + 1 < cam.length; k++) { const d = dd(cam[k], cam[k + 1]); if (d > gd) { gd = d; g = k; } }
-        if (g < 0) break;
-        const a = cam[g], b = cam[g + 1]; let mc = null;
-        for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) {
-          const c = { i: Math.round((a.i + b.i) / 2 - mi) + mi + di, j: Math.round((a.j + b.j) / 2 - mj) + mj + dj };
-          if (c.i < mi || c.j < mj || c.i === mi || c.j === mj || cam.some(r => r.i === c.i && r.j === c.j)) continue;
-          const d1 = dd(c, a), d2 = dd(c, b), cost = dCurva(c.i * px, c.j * py) + 3 * Math.max(0, PAREJO.min - Math.min(d1, d2)) + 5 * Math.max(0, Math.max(d1, d2) - PAREJO.max);
-          if (!mc || cost < mc.cost) mc = { c, cost, d1, d2 };
-        }
-        if (!mc || mc.d1 >= gd - 1e-6 || mc.d2 >= gd - 1e-6) break;
-        cam.splice(g + 1, 0, { i: mc.c.i, j: mc.c.j, s: (a.s + b.s) / 2 });
-      }
-      cam.forEach(q => { const s = q.s; poner(ci + q.i, cj + q.j, s); poner(ci - q.i, cj + q.j, 2 * Lq - s); poner(ci - q.i, cj - q.j, 2 * Lq + s); poner(ci + q.i, cj - q.j, 4 * Lq - s); });
-      lista.sort((a, b) => a.s - b.s);
-      // Puntaje del cierre completo: separación pareja respecto de S y castigo fuerte a los huecos de más de 3,6 mm.
-      let costo = 0;
-      for (let k = 0; k < lista.length; k++) {
-        const a = lista[k], b = lista[(k + 1) % lista.length], d = Math.hypot((a.i - b.i) * px, (a.j - b.j) * py);
-        costo += (d - S) * (d - S) + (d > PAREJO.max ? 1000 * (d - PAREJO.max) : 0) + (d < 1.9 ? 1e4 : 0);
-      }
-      return { lista, costo: costo / lista.length };
-    };
-    let mejor = null;
-    for (let nq = Math.max(2, nq0 - 1); nq <= nq0 + 3; nq++) { const r = intento(nq); if (r && (!mejor || r.costo < mejor.costo)) mejor = r; }
-    if (!mejor) return null;
-    return { lista: mejor.lista, perimetro: 4 * Lq, caja: { x: ci * px - o.ancho / 2, y: cj * py - o.alto / 2, ancho: o.ancho, alto: o.alto, rotacion: o.rotacion || 0 } };
-  }
-  /* Devuelve { lista:[{i,j,s,esq}], vistas:Set, perimetro } o null si la forma es demasiado chica. */
-  function trazarParejo(o, v, px, py, S) {
-    const clave = [o.tipo, o.tipo === 'elipse' ? [o.x, o.y, o.ancho, o.alto, o.rotacion || 0] : v.map(q => q[0] + ',' + q[1]).join(';'), px, py, S].join('|');
-    if (cacheParejo.has(clave)) return cacheParejo.get(clave);
-    const r = calcularParejo(o, v, px, py, S);
-    if (cacheParejo.size > 400) cacheParejo.clear();
-    cacheParejo.set(clave, r);
-    return r;
-  }
-  function calcularParejo(o, v, px, py, S) {
-    const celda = q => [Math.round(q[0] / px), Math.round(q[1] / py)];
-    const k = (i, j) => i + ',' + j, vistas = new Set(), lista = [];
-    const marcarCurva = c => { // celdas por las que pasa la curva ideal (para dejar libre el borde del relleno)
-      const paso = Math.max(0.4, Math.min(px, py) / 3), n = Math.max(1, Math.ceil(c.L / paso));
-      for (let t = 0; t <= n; t++) { const q = enArco(c, Math.min(c.L, c.L * t / n)), ce = celda(q); vistas.add(k(ce[0], ce[1])); }
-    };
-    const curvaCerrada = c => { // curva lisa: se prueban varias fases iniciales y se queda la más pareja
-      const n = Math.round(c.L / S);
-      if (n < 4) return null;
-      const Sm = c.L / n, fases = 6; let mejor = null;
-      for (let f = 0; f < fases; f++) {
-        const cand = []; for (let i = 0; i < n; i++) cand.push(candidatas(c, (f * Sm / fases + i * Sm) % c.L, px, py, null));
-        const r = resolverDP(cand, Sm, px, py, true);
-        if (!mejor || r[0] < mejor.r[0]) mejor = { r, f };
-      }
-      mejor.r[1].forEach((q, i) => lista.push({ i: q.i, j: q.j, s: (mejor.f * Sm / fases + i * Sm) % c.L, esq: false }));
-      lista.sort((a, b) => a.s - b.s);
-      marcarCurva(c);
-      return afinar(lista, vistas, c.L, px, py);
-    };
-    if (o.tipo === 'elipse') {
-      const sim = elipseSimetrica(o, px, py, S);   // simétrica en x e y si el giro lo permite
-      if (sim) { marcarCurva(cadena(elipseDensa(sim.caja, 360), true)); for (const p of sim.lista) vistas.add(k(p.i, p.j)); return { lista: sim.lista, vistas, perimetro: sim.perimetro }; }
-      return curvaCerrada(cadena(elipseDensa(o, 360), true));
+    if (Rx < px || Ry < py) return null;
+    const cx = o.x + o.ancho / 2, cy = o.y + o.alto / 2, ci = Math.round(2 * cx / px) / 2, cj = Math.round(2 * cy / py) / 2;
+    const mi = ci % 1 ? 0.5 : 0, mj = cj % 1 ? 0.5 : 0;
+    const N = Math.max(400, Math.ceil(40 * (Rx / px + Ry / py))), q = [];
+    for (let t = 0; t <= N; t++) {
+      const a = t * Math.PI / 2 / N, x = Rx * Math.cos(a) / px, y = Ry * Math.sin(a) / py;
+      q.push([Math.max(mi, Math.round(x - mi) + mi), Math.max(mj, Math.round(y - mj) + mj)]);
     }
-    // Polígonos y polilíneas cerradas: se parte en las esquinas.
-    const esq = esquinas(v, true), nV = v.length, idx = [];
-    esq.forEach((e, i) => { if (e) idx.push(i); });
-    let perimetro = 0;
-    const cumV = [0]; for (let i = 0; i < nV; i++) cumV.push(cumV[i] + Math.hypot(v[(i + 1) % nV][0] - v[i][0], v[(i + 1) % nV][1] - v[i][1]));
-    perimetro = cumV[nV];
-    if (perimetro <= 0) return null;
-    if (!idx.length) return curvaCerrada(cadena(v, true));   // contorno liso, sin esquinas
-    // Cada esquina se ancla a una celda, de forma simétrica respecto del centro de la figura, y los lados
-    // se trazan entre las celdas ancladas (no entre los vértices ideales): las esquinas siempre tienen su
-    // punto y los lados no quedan achatados ni torcidos.
+    const err = p => { const u = p[0] * px / Rx, w = p[1] * py / Ry; return Math.abs(Math.hypot(u, w) - 1); };
+    const cuad = adelgazar(q, false, p => (p[0] === q[0][0] && p[1] === q[0][1]) || (p[0] === q[N][0] && p[1] === q[N][1]), err);
+    const todo = [];
+    for (const [i, j] of cuad) todo.push([i, j]);
+    for (let k = cuad.length - 1; k >= 0; k--) todo.push([-cuad[k][0], cuad[k][1]]);
+    for (const [i, j] of cuad) todo.push([-i, -j]);
+    for (let k = cuad.length - 1; k >= 0; k--) todo.push([cuad[k][0], -cuad[k][1]]);
+    const res = [];
+    for (const [i, j] of todo) { const p = [ci + i, cj + j], u = res[res.length - 1]; if (!u || u[0] !== p[0] || u[1] !== p[1]) res.push(p); }
+    while (res.length > 1 && res[0][0] === res[res.length - 1][0] && res[0][1] === res[res.length - 1][1]) res.pop();
+    return res;
+  }
+  /* Polígono o polilínea cerrada. Devuelve { celdas:[[i,j]], esq:Set } o null. */
+  function poligonoCeldas(v, px, py) {
+    const nV = v.length, es = esquinas(v, true), idx = [];
+    es.forEach((e, i) => { if (e) idx.push(i); });
     const mx = v.reduce((s, q) => s + q[0], 0) / nV, my = v.reduce((s, q) => s + q[1], 0) / nV;
-    // Centro en celda o media celda; si un vértice cae justo sobre un eje, el centro va en una celda (un punto no se puede partir).
     const cci = v.some(q => Math.abs(q[0] - mx) < 0.01) ? Math.round(mx / px) : Math.round(2 * mx / px) / 2;
     const ccj = v.some(q => Math.abs(q[1] - my) < 0.01) ? Math.round(my / py) : Math.round(2 * my / py) / 2;
     const anclar = (d, cc) => { const a = Math.round(Math.abs(d) * 1e6) / 1e6, r = Math.round(cc + a) - cc; return cc + (d < 0 ? -r : r); };   // depende sólo de |d|: reflejos exactos
     const celdaV = q => [anclar((q[0] - mx) / px, cci), anclar((q[1] - my) / py, ccj)];
+    const celdaRel = q => [anclar(q[0] - cci, cci), anclar(q[1] - ccj, ccj)];      // q en celdas, absoluto
+    const paso = 0.04;
+    const tramo = pts => {   // pts en celdas; devuelve las celdas interiores, finas
+      const c = cadena(pts, false), n = Math.max(2, Math.ceil(c.L / paso)), r = [];
+      for (let t = 0; t <= n; t++) { const q = enArco(c, c.L * t / n); r.push(celdaRel(q)); }
+      r[0] = pts[0]; r[r.length - 1] = pts[pts.length - 1];
+      const A = pts[0], B = pts[pts.length - 1];
+      const err = p => { let d = Infinity; for (let k = 0; k < pts.length - 1; k++) d = Math.min(d, distanciaSegmento(p[0] * px, p[1] * py, [pts[k][0] * px, pts[k][1] * py], [pts[k + 1][0] * px, pts[k + 1][1] * py])); return d; };
+      const f = adelgazar(r, false, p => (p[0] === A[0] && p[1] === A[1]) || (p[0] === B[0] && p[1] === B[1]), err);
+      return f.slice(1, -1);
+    };
+    if (!idx.length) {   // contorno liso, sin esquinas
+      const c = cadena(v, true), n = Math.max(8, Math.ceil(c.L / (paso * Math.min(px, py)))), r = [];
+      for (let t = 0; t < n; t++) { const q = enArco(c, c.L * t / n); r.push(celdaV(q)); }
+      const celdas = adelgazar(r, true, null, null);
+      return celdas.length >= 3 ? { celdas, esq: new Set() } : null;
+    }
     const lados = [];
     for (let t = 0; t < idx.length; t++) {
       const i0 = idx[t], i1 = idx[(t + 1) % idx.length], pts = [v[i0]];
       let j = i0; do { j = (j + 1) % nV; pts.push(v[j]); } while (j !== i1);
       if (idx.length === 1) pts.push(v[i0]);
       const A = celdaV(v[i0]), B = celdaV(pts[pts.length - 1]);
-      pts[0] = [A[0] * px, A[1] * py]; pts[pts.length - 1] = [B[0] * px, B[1] * py];
-      const c = cadena(pts, false), s0 = cumV[i0], sL = (i1 > i0 ? cumV[i1] : perimetro + cumV[i1]) - s0;
-      const lado = { A, B, s0, sL, p: [], hecho: false };   // p: celdas interiores con su fracción f (0 a 1) del lado
-      lados.push(lado);
-      marcarCurva(c);
-      if (c.L < 1e-6) continue;
-      // ¿tramo recto que cae exacto en una fila o columna? Un punto por celda.
-      let desvio = 0; for (let q = 1; q < pts.length - 1; q++) desvio = Math.max(desvio, distanciaSegmento(pts[q][0], pts[q][1], pts[0], pts[pts.length - 1]));
-      if (desvio < 0.3 && (A[0] === B[0] || A[1] === B[1])) {
-        const ruta = rectaCeldas(A, B), ex = pts[pts.length - 1][0] - pts[0][0], ey = pts[pts.length - 1][1] - pts[0][1], l2 = ex * ex + ey * ey || 1;
-        for (let q = 1; q < ruta.length - 1; q++) lado.p.push({ i: ruta[q][0], j: ruta[q][1], f: Math.min(1, Math.max(0, ((ruta[q][0] * px - pts[0][0]) * ex + (ruta[q][1] * py - pts[0][1]) * ey) / l2)) });
-        continue;
-      }
-      const n = Math.max(1, Math.round(c.L / S));
-      if (n < 2) continue;
-      const Sm = c.L / n, cand = [candidatas(c, 0, px, py, A)];
-      for (let q = 1; q < n; q++) cand.push(candidatas(c, q * Sm, px, py, null));
-      cand.push(candidatas(c, c.L, px, py, B));
-      const r = resolverDP(cand, Sm, px, py, false);
-      for (let q = 1; q < n; q++) lado.p.push({ i: r[1][q].i, j: r[1][q].j, f: q / n });
+      const enCeldas = pts.map(q => [(q[0] - mx) / px + cci, (q[1] - my) / py + ccj]);
+      enCeldas[0] = A; enCeldas[enCeldas.length - 1] = B;
+      lados.push({ A, B, enCeldas, p: null });
     }
-    // Simetría: si la figura tiene un lado espejo de otro (respecto del centro, en x, en y o en ambos),
-    // el lado espejo se obtiene reflejando el ya resuelto, así la figura queda idéntica a su reflejo.
-    // Reflejar en x o en y invierte el recorrido del contorno (rev); reflejar en ambos (giro de 180°) lo conserva.
+    // Simetría: un lado espejo de otro (respecto del centro, en x, en y o en ambos) se obtiene reflejándolo.
     const espejos = [q => [2 * cci - q[0], q[1]], q => [q[0], 2 * ccj - q[1]], q => [2 * cci - q[0], 2 * ccj - q[1]]];
     espejos[0].rev = espejos[1].rev = true;
-    const igual = (a, b) => a[0] === b[0] && a[1] === b[1], nl = lados.length;
-    for (let t = 0; t < nl; t++) {
-      if (lados[t].hecho) continue;
-      lados[t].hecho = true;
+    const igual = (a, b) => a[0] === b[0] && a[1] === b[1];
+    for (let t = 0; t < lados.length; t++) {
+      if (lados[t].p) continue;
+      lados[t].p = (igual(lados[t].A, lados[t].B) && lados[t].enCeldas.length <= 2) ? [] : tramo(lados[t].enCeldas);
       for (const M of espejos) {
-        const t2 = lados.findIndex(l => !l.hecho && (M.rev ? igual(l.A, M(lados[t].B)) && igual(l.B, M(lados[t].A)) : igual(l.A, M(lados[t].A)) && igual(l.B, M(lados[t].B))));
+        const t2 = lados.findIndex(l => !l.p && (M.rev ? igual(l.A, M(lados[t].B)) && igual(l.B, M(lados[t].A)) : igual(l.A, M(lados[t].A)) && igual(l.B, M(lados[t].B))));
         if (t2 < 0) continue;
-        const im = lados[t].p.map(q => { const c = M([q.i, q.j]); return { i: c[0], j: c[1], f: M.rev ? 1 - q.f : q.f }; });
+        const im = lados[t].p.map(M);
         lados[t2].p = M.rev ? im.reverse() : im;
-        lados[t2].hecho = true;
       }
     }
-    for (const l of lados) {
-      lista.push({ i: l.A[0], j: l.A[1], s: l.s0, esq: true });
-      for (const q of l.p) lista.push({ i: q.i, j: q.j, s: l.s0 + q.f * l.sL, esq: false });
-    }
-    const enLista = new Set(lista.map(p => p.i + ',' + p.j));
-    return afinar(lista, vistas, perimetro, px, py, espejos.filter(M => lista.every(p => { const m = M([p.i, p.j]); return enLista.has(m[0] + ',' + m[1]); })));
+    const celdas = [], esq = new Set();
+    for (const l of lados) { celdas.push(l.A); esq.add(l.A[0] + ',' + l.A[1]); for (const q of l.p) celdas.push(q); }
+    const fina = adelgazar(celdas, true, p => esq.has(p[0] + ',' + p[1]), null);
+    return fina.length >= 3 ? { celdas: fina, esq } : null;
   }
-  // Limpieza final: sin celdas repetidas, sin grupitos (menos de 2,3 mm) y sin huecos de más de 3,6 mm.
-  function afinar(lista, vistas, perimetro, px, py, sim) {
-    const d = (a, b) => Math.hypot((a.i - b.i) * px, (a.j - b.j) * py);
-    let a = [];
-    for (const p of lista) { // celdas repetidas (también al cerrar)
-      const ya = a.find(q => q.i === p.i && q.j === p.j);
-      if (ya) { ya.esq = ya.esq || p.esq; } else a.push(p);
+  /* Devuelve { lista:[{i,j,s,esq}], vistas:Set, perimetro } o null si la forma es demasiado chica. */
+  function trazarContorno(o, v, px, py) {
+    const clave = [o.tipo, o.tipo === 'elipse' ? [o.x, o.y, o.ancho, o.alto, o.rotacion || 0] : v.map(q => q[0] + ',' + q[1]).join(';'), px, py].join('|');
+    if (cacheContorno.has(clave)) return cacheContorno.get(clave);
+    let celdas = null, esq = new Set();
+    if (o.tipo === 'elipse') celdas = elipseCeldas(o, px, py);
+    if (!celdas) { const r = poligonoCeldas(v, px, py); if (r) { celdas = r.celdas; esq = r.esq; } }
+    let res = null;
+    if (celdas && celdas.length >= 3) {
+      const lista = [], vistas = new Set();
+      let s = 0;
+      for (let k = 0; k < celdas.length; k++) {
+        const [i, j] = celdas[k], c = i + ',' + j;
+        if (k) s += Math.hypot((i - celdas[k - 1][0]) * px, (j - celdas[k - 1][1]) * py);
+        lista.push({ i, j, s, esq: esq.has(c) }); vistas.add(c);
+      }
+      const u = celdas[celdas.length - 1];
+      res = { lista, vistas, perimetro: s + Math.hypot((celdas[0][0] - u[0]) * px, (celdas[0][1] - u[1]) * py) };
     }
-    for (let vuelta = 0; vuelta < 60 && a.length > 3; vuelta++) {
-      let peor = -1, pd = Infinity;
-      for (let i = 0; i < a.length; i++) {
-        if (a[i].esq) continue;
-        const p = a[(i + a.length - 1) % a.length], q = a[(i + 1) % a.length], m = Math.min(d(a[i], p), d(a[i], q));
-        if (m < PAREJO.min && d(p, q) <= PAREJO.max && m < pd) { pd = m; peor = i; }
-      }
-      if (peor < 0) break;
-      const quitar = a[peor];
-      a.splice(peor, 1);
-      for (const M of sim || []) {   // figura simétrica: se quita también el punto espejo
-        const m = M([quitar.i, quitar.j]), k = a.findIndex(r => r.i === m[0] && r.j === m[1]);
-        if (k >= 0 && !a[k].esq) a.splice(k, 1);
-      }
-    }
-    for (let vuelta = 0; vuelta < 200; vuelta++) { // huecos grandes: se inserta la celda más cercana a la curva
-      let g = -1, gd = PAREJO.max;
-      for (let i = 0; i < a.length; i++) { const dd = d(a[i], a[(i + 1) % a.length]); if (dd > gd) { gd = dd; g = i; } }
-      if (g < 0) break;
-      const p = a[g], q = a[(g + 1) % a.length], mx = (p.i + q.i) / 2, my = (p.j + q.j) / 2;
-      // Figura simétrica: el hueco espejo se rellena con la celda espejo (y no se usan celdas sobre el eje, que no tienen reflejo distinto).
-      const hueco = M => { const p2 = M.rev ? M([q.i, q.j]) : M([p.i, p.j]), q2 = M.rev ? M([p.i, p.j]) : M([q.i, q.j]), k = a.findIndex(r => r.i === p2[0] && r.j === p2[1]); return k >= 0 && a[(k + 1) % a.length].i === q2[0] && a[(k + 1) % a.length].j === q2[1] ? k : -1; };
-      const gemelos = (sim || []).map(M => ({ M, k: hueco(M) })).filter(x => x.k >= 0 && x.k !== g);
-      let mejor = null, simetrico = true;
-      for (let intento = 0; intento < 2 && !mejor; intento++, simetrico = false) for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) {
-        const c = { i: Math.round(mx) + di, j: Math.round(my) + dj };
-        if (a.some(r => r.i === c.i && r.j === c.j)) continue;
-        if (simetrico && gemelos.some(x => { const m = x.M([c.i, c.j]); return (m[0] === c.i && m[1] === c.j) || a.some(r => r.i === m[0] && r.j === m[1]); })) continue;
-        const d1 = d(c, p), d2 = d(c, q), e = distanciaSegmento(c.i * px, c.j * py, [p.i * px, p.j * py], [q.i * px, q.j * py]);
-        const cost = e + 3 * Math.max(0, PAREJO.min - Math.min(d1, d2)) + 5 * Math.max(0, Math.max(d1, d2) - PAREJO.max);
-        if (!mejor || cost < mejor.cost) mejor = { c, cost };
-      }
-      if (!mejor || d(mejor.c, p) >= gd - 1e-6 || d(mejor.c, q) >= gd - 1e-6) break;
-      let sq = q.s; if (g === a.length - 1) sq += perimetro;
-      a.splice(g + 1, 0, { i: mejor.c.i, j: mejor.c.j, s: ((p.s + sq) / 2) % perimetro, esq: false });
-      for (const x of gemelos) {
-        const m = x.M([mejor.c.i, mejor.c.j]), k = hueco(x.M);
-        if (k < 0 || a.some(r => r.i === m[0] && r.j === m[1])) continue;
-        const a2 = a[k], b2 = a[(k + 1) % a.length]; let sb = b2.s; if (k === a.length - 1) sb += perimetro;
-        a.splice(k + 1, 0, { i: m[0], j: m[1], s: ((a2.s + sb) / 2) % perimetro, esq: false });
-      }
-    }
-    a.sort((x, y) => x.s - y.s);
-    for (const p of a) vistas.add(p.i + ',' + p.j);
-    return { lista: a, vistas, perimetro };
+    if (cacheContorno.size > 400) cacheContorno.clear();
+    cacheContorno.set(clave, res);
+    return res;
   }
   /* Con grilla de impresora: el contorno se traza celda por celda (Bresenham) en la misma grilla
      donde se imprime, así sigue la forma sin escalones dobles ni huecos (todas las celdas
@@ -511,8 +344,8 @@
     const emitir=(i,j)=>{ const c=clave(i,j); if(!emitidas.has(c)){ emitidas.add(c); celdas.push([i,j]); } };
     let fase=0;
     const tramos=v.length-(cerrado?0:1);
-    // Contorno parejo: formas cerradas (elipse, polígono, polilínea cerrada, rectángulo).
-    const pj=cerrado&&v.length>=3&&usaParejo(o)?trazarParejo(o,v,px,py,sepParejo(o)):null;
+    // Formas cerradas (elipse, polígono, polilínea cerrada, rectángulo): contorno fino y simétrico.
+    const pj=cerrado&&v.length>=3?trazarContorno(o,v,px,py):null;
     if(pj) {
       for(const c of pj.vistas) vistas.add(c);
       const L=pj.lista, N=L.length, P=pj.perimetro;
