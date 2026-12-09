@@ -167,6 +167,7 @@
     seleccionar(tipo, id) {
       this.ui.sel = tipo ? { tipo, id } : null;
       this.ui.seleccion = tipo ? [id] : [];
+      this.ui.cuadrosSel = [];
       this.cambio('seleccion');
     },
 

@@ -228,7 +228,7 @@
         ctx.lineWidth = 1;
         ctx.strokeRect(...rectPx(c.tinta));
       }
-      const elegido = sel && sel.tipo === 'cuadro' && sel.id === c.id;
+      const elegido = (sel && sel.tipo === 'cuadro' && sel.id === c.id) || (App.ui.cuadrosSel || []).includes(c.id);
       const r = Grilla.rectCuadro(c, cc);
       const m = 1.2;
       ctx.setLineDash(elegido ? [] : [5, 3]);
@@ -427,7 +427,8 @@
       }
       const t = tocar(mm);
       if(t&&t.tipo==='objeto') App.EditorObjetos.seleccionar(t.id,ev.shiftKey);
-      else if(t) App.seleccionar(t.tipo,t.id);
+      else if(t){const c=t.tipo==='cuadro'&&App.pagina().cuadros.find(q=>q.id===t.id),o=c&&c.grupo&&(App.pagina().objetos||[]).find(q=>q.grupo===c.grupo);
+        if(o)App.EditorObjetos.seleccionar(o.id,ev.shiftKey);else App.seleccionar(t.tipo,t.id);}
       else if(!ev.shiftKey) App.EditorObjetos.seleccionar(null,false);
       if (t) {
         const o=t.tipo==='objeto'&&App.EditorObjetos.buscar(t.id);
@@ -614,7 +615,10 @@
     } else if(a.tipo==='marco') {
       const b=a.ultimo||a.inicio,x0=Math.min(a.inicio[0],b[0]),x1=Math.max(a.inicio[0],b[0]),y0=Math.min(a.inicio[1],b[1]),y1=Math.max(a.inicio[1],b[1]);
       const ids=App.pagina().objetos.filter(o=>{const r=Objetos.caja(o);return r.x0>=x0&&r.x1<=x1&&r.y0>=y0&&r.y1<=y1;}).map(o=>o.id);
-      App.ui.seleccion=ids;App.ui.sel=ids.length?{tipo:'objeto',id:ids.at(-1)}:null;App.cambio('seleccion');
+      const calc=App.calculo(),cs=App.pagina().cuadros.filter(c=>{const cc=calc.cuadros.get(c.id);if(!cc)return false;const r=Grilla.rectCuadro(c,cc);return r.x0>=x0&&r.x1<=x1&&r.y0>=y0&&r.y1<=y1;}).map(c=>c.id);
+      App.ui.seleccion=ids;App.ui.sel=ids.length?{tipo:'objeto',id:ids.at(-1)}:(cs.length?{tipo:'cuadro',id:cs[0]}:null);
+      App.ui.cuadrosSel=[...new Set(cs.concat(App.EditorObjetos.cuadrosDeGrupos(ids)))];App.cambio('seleccion');
+      if(ids.length||cs.length)App.anunciar(`${ids.length} elemento(s) y ${App.ui.cuadrosSel.length} cuadro(s) braille elegidos.`);
     } else if(a.tipo==='vertice'&&a.registrado){App.cambio('objetos');App.anunciar('Vértice movido.');
     } else if((a.tipo==='escalar'||a.tipo==='rotar')&&a.registrado){App.cambio('objetos');App.anunciar('Forma transformada. '+(medidaFinal||''));
     }
@@ -636,6 +640,12 @@
       for(const id of App.ui.seleccion||[el.id]) {const o=App.EditorObjetos.buscar(id);if(o&&!o.bloqueado)App.EditorObjetos.reemplazar(id,Objetos.mover(o,dx,dy));}
     } else {
       el.puntos = el.puntos.map(q => [r(q[0] + dx), r(q[1] + dy)]);
+    }
+    // Los cuadros braille que acompañan a la selección (números de una plantilla, recuadro) se mueven con ella.
+    for (const id of App.ui.cuadrosSel || []) {
+      if (App.ui.sel.tipo === 'cuadro' && id === el.id) continue;
+      const c = App.pagina().cuadros.find(q => q.id === id);
+      if (c && !c.bloqueado) { c.x = r(c.x + dx); c.y = r(c.y + dy); c.alineacion = 'libre'; }
     }
     App.cambio(silencioso ? 'arrastre' : 'mover');
   }
@@ -768,7 +778,7 @@
       ev.preventDefault();
     } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
       if (App.buscarSel()) {
-        if(App.ui.sel.tipo==='objeto')App.EditorObjetos.operar('borrar');else App.Cuadros.borrarSeleccion();
+        if(App.ui.sel.tipo==='objeto'||App.ui.sel.tipo==='cuadro')App.EditorObjetos.operar('borrar');else App.Cuadros.borrarSeleccion();
         ev.preventDefault();
       }
     } else if (ev.key === 'Escape') {

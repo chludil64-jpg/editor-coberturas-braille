@@ -122,6 +122,39 @@
     }
   }
 
+  /* Plantillas incluidas con el programa (web/plantillas/indice.json): mapas listos para usar. */
+  let incluidas = null;
+  async function pintarIncluidas() {
+    const ul = $('plantillas-incluidas');
+    if (!ul) return;
+    if (!incluidas) {
+      try { incluidas = await (await fetch('plantillas/indice.json', { cache: 'no-cache' })).json(); }
+      catch (e) { incluidas = []; }
+    }
+    ul.replaceChildren();
+    if (!incluidas.length) {
+      const li = doc.createElement('li'); li.className = 'nota'; li.textContent = 'No se encontraron plantillas incluidas.'; ul.append(li); return;
+    }
+    for (const item of incluidas) {
+      const li = doc.createElement('li');
+      const t = doc.createElement('span');
+      t.className = 'plantilla-nombre';
+      t.textContent = `${item.nombre}. ${item.descripcion || ''}`;
+      const b = doc.createElement('button');
+      b.type = 'button'; b.textContent = 'Crear página nueva';
+      b.setAttribute('aria-label', `Crear una página nueva con la plantilla incluida: ${item.nombre}`);
+      b.addEventListener('click', async () => {
+        try {
+          estado(`Cargando «${item.nombre}»…`);
+          const pl = validar(await (await fetch('plantillas/' + encodeURIComponent(item.archivo))).json());
+          crearDesde(pl);
+        } catch (e) { estado('No se pudo abrir la plantilla incluida: ' + e.message); }
+      });
+      li.append(t, b);
+      ul.append(li);
+    }
+  }
+
   function guardarActual() {
     const nombre = $('plantilla-nombre').value;
     try {
@@ -171,13 +204,16 @@
     } catch (e) { estado('No se pudo importar: ' + e.message); }
   });
 
-  function abrir(enfocar) {
+  async function abrir(enfocar) {
     pintar();
     $('plantillas-estado').textContent = '';
     $('plantilla-nombre').value = App.pagina().nombre || '';
     dlg.showModal();
-    const x = enfocar === 'lista' ? dlg.querySelector('#plantillas-lista button') : null;
-    (x || $('plantilla-nombre')).focus();
+    $('plantilla-nombre').focus();
+    await pintarIncluidas();
+    // «Página desde plantilla»: el foco va a la primera plantilla de la lista (incluida o guardada).
+    const x = enfocar === 'lista' && dlg.open ? dlg.querySelector('#plantillas-incluidas button, #plantillas-lista button') : null;
+    if (x) x.focus();
   }
 
   if (App.grupoCinta) {

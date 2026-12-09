@@ -7,6 +7,13 @@
 
   // Formularios que nunca se envían (la CSP no permite onsubmit en línea).
   document.addEventListener('submit', ev => { if (ev.target.hasAttribute('data-sin-envio')) ev.preventDefault(); });
+  // En los diálogos con data-sin-envio el envío está anulado (para que Enter no los cierre), así que el botón
+  // «Cerrar» (value="cancelar") cierra el diálogo a mano.
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest && ev.target.closest('form[data-sin-envio] button[value="cancelar"]');
+    const d = b && b.closest('dialog');
+    if (d && d.open) { ev.preventDefault(); d.close('cancelar'); }
+  });
 
   // Menús con foco administrado según el patrón «menu button» de WAI-ARIA.
   const menus = [...document.querySelectorAll('.menu-desplegable')].map(contenedor => ({

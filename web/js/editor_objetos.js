@@ -5,14 +5,19 @@
   const elegidos=()=>App.ui.seleccion||[];
   const objetos=()=>App.pagina().objetos||[];
   function buscar(id) { return objetos().find(o=>o.id===id); }
+  const cuadrosPag=()=>App.pagina().cuadros||[];
+  /** Cuadros braille atados a los grupos de estos objetos (p. ej. los números de una recta numérica). */
+  function cuadrosDeGrupos(ids){const g=new Set(ids.map(buscar).filter(o=>o&&o.grupo).map(o=>o.grupo));return g.size?cuadrosPag().filter(c=>c.grupo&&g.has(c.grupo)).map(c=>c.id):[];}
+  const textoElegidos=()=>{const n=App.ui.seleccion.length,m=(App.ui.cuadrosSel||[]).length;return n?`${n} elemento(s) elegidos${m?` y ${m} cuadro(s) braille`:''}.`:'Nada elegido.';};
   function seleccionar(id, sumar) {
     const objeto=id&&buscar(id), conjunto=objeto&&objeto.grupo?objetos().filter(o=>o.grupo===objeto.grupo).map(o=>o.id):(id?[id]:[]);
     if (!sumar) App.ui.seleccion=id?[id]:[];
     else App.ui.seleccion=elegidos().includes(id)?elegidos().filter(x=>!conjunto.includes(x)):[...new Set(elegidos().concat(conjunto))];
     if(!sumar&&conjunto.length)App.ui.seleccion=conjunto;
     App.ui.sel=App.ui.seleccion.length?{tipo:'objeto',id:App.ui.seleccion.at(-1)}:null;
+    App.ui.cuadrosSel=cuadrosDeGrupos(App.ui.seleccion);
     App.cambio('seleccion');
-    App.anunciar(App.ui.seleccion.length?`${App.ui.seleccion.length} elemento(s) elegidos.`:'Nada elegido.');
+    App.anunciar(textoElegidos());
   }
   function reemplazar(id,nuevo) { const a=objetos(),i=a.findIndex(o=>o.id===id); if(i>=0) a[i]=nuevo; }
   function transformarSeleccion(tipo,valor){
@@ -31,26 +36,32 @@
     const cuadros=App.ui.sel&&App.ui.sel.tipo==='cuadro'?App.pagina().cuadros.filter(c=>c.id===App.ui.sel.id):[];
     if(!ids.length&&!cuadros.length) return;
     App.registrar(({borrar:'Borrar',duplicar:'Duplicar',agrupar:'Agrupar',desagrupar:'Desagrupar',bloquear:'Bloquear o desbloquear',ocultar:'Ocultar o mostrar',frente:'Traer al frente',atras:'Enviar atrás'})[accion]||'Operación '+accion); const a=objetos();
+    const cs=[...new Set((App.ui.cuadrosSel||[]).concat(cuadros.map(c=>c.id)))];   // cuadros que acompañan a la selección
+    const grupoNuevo={},gn=g=>g?(grupoNuevo[g]=grupoNuevo[g]||App.nuevoId('g')):null;
     if(cuadros.length){const c=cuadros[0],p=App.pagina();
-      if(accion==='borrar'){p.cuadros=p.cuadros.filter(q=>q.id!==c.id);App.seleccionar(null);}
-      else if(accion==='duplicar'){const n=JSON.parse(JSON.stringify(c));n.id=App.nuevoId('c');n.x+=4;n.y+=4;p.cuadros.push(n);App.seleccionar('cuadro',n.id);}
+      if(accion==='borrar'){p.cuadros=p.cuadros.filter(q=>!cs.includes(q.id));App.seleccionar(null);}
+      else if(accion==='duplicar'){const ns=cs.map(id=>p.cuadros.find(q=>q.id===id)).filter(Boolean).map(q=>{const n=JSON.parse(JSON.stringify(q));n.id=App.nuevoId('c');n.x+=4;n.y+=4;n.grupo=gn(q.grupo);n.alineacion='libre';p.cuadros.push(n);return n;});App.seleccionar('cuadro',ns[0].id);App.ui.cuadrosSel=ns.map(n=>n.id);}
       else if(accion==='bloquear')c.bloqueado=!c.bloqueado;
       else if(accion==='ocultar')c.oculto=!c.oculto;
       else if(accion==='frente'||accion==='atras'){p.cuadros=p.cuadros.filter(q=>q.id!==c.id);if(accion==='frente')p.cuadros.push(c);else p.cuadros.unshift(c);}
       App.cambio('cuadros');App.anunciar(`Operación ${accion} aplicada al cuadro.`);return;
     }
-    if(accion==='borrar') { App.pagina().objetos=a.filter(o=>!ids.includes(o.id)); seleccionar(null,false); }
-    else if(accion==='duplicar') { const nuevos=ids.map(id=>O.mover(buscar(id),O.pasos(App.medidas())[0]*2,O.pasos(App.medidas())[1]*2));
-      nuevos.forEach(n=>{n.id=App.nuevoId('o');n.nombre+=' copia';n.orden=objetos().length;objetos().push(n);}); seleccionar(nuevos.at(-1).id,false); }
-    else if(accion==='agrupar') { const g=App.nuevoId('g');ids.forEach(id=>buscar(id).grupo=g); }
-    else if(accion==='desagrupar') ids.forEach(id=>buscar(id).grupo=null);
-    else if(accion==='bloquear') { const valor=!ids.every(id=>buscar(id).bloqueado); ids.forEach(id=>buscar(id).bloqueado=valor); }
-    else if(accion==='ocultar') { const valor=!ids.every(id=>buscar(id).oculto); ids.forEach(id=>buscar(id).oculto=valor); }
+    const cuadroDe=id=>cuadrosPag().find(c=>c.id===id), csObj=cs.map(cuadroDe).filter(Boolean);
+    if(accion==='borrar') { App.pagina().objetos=a.filter(o=>!ids.includes(o.id)); App.pagina().cuadros=cuadrosPag().filter(c=>!cs.includes(c.id)); seleccionar(null,false); }
+    else if(accion==='duplicar') { const [px,py]=O.pasos(App.medidas()),dx=px*2,dy=py*2,nuevos=ids.map(id=>O.mover(buscar(id),dx,dy));
+      // La copia de un grupo forma un grupo nuevo (con sus números braille), separado del original.
+      nuevos.forEach(n=>{n.id=App.nuevoId('o');n.nombre+=' copia';n.grupo=gn(n.grupo);n.orden=objetos().length;objetos().push(n);});
+      csObj.forEach(c=>{const k=JSON.parse(JSON.stringify(c));k.id=App.nuevoId('c');k.x=Math.round((k.x+dx)*1000)/1000;k.y=Math.round((k.y+dy)*1000)/1000;k.alineacion='libre';k.grupo=gn(c.grupo);cuadrosPag().push(k);});
+      seleccionar(nuevos.at(-1).id,false); }
+    else if(accion==='agrupar') { const g=App.nuevoId('g');ids.forEach(id=>buscar(id).grupo=g);csObj.forEach(c=>c.grupo=g); }
+    else if(accion==='desagrupar') { const gs=new Set(ids.map(id=>buscar(id).grupo).filter(Boolean));ids.forEach(id=>buscar(id).grupo=null);cuadrosPag().forEach(c=>{if(c.grupo&&gs.has(c.grupo))c.grupo=null;});App.ui.cuadrosSel=[]; }
+    else if(accion==='bloquear') { const valor=!ids.every(id=>buscar(id).bloqueado); ids.forEach(id=>buscar(id).bloqueado=valor); csObj.forEach(c=>c.bloqueado=valor); }
+    else if(accion==='ocultar') { const valor=!ids.every(id=>buscar(id).oculto); ids.forEach(id=>buscar(id).oculto=valor); csObj.forEach(c=>c.oculto=valor); }
     else if(accion==='frente'||accion==='atras') {
       const ordenes=a.map(o=>o.orden||0), extremo=accion==='frente'?Math.max(0,...ordenes):Math.min(0,...ordenes);
       ids.forEach((id,i)=>buscar(id).orden=extremo+(accion==='frente'?1+i:-1-i));
     }
-    App.cambio('objetos'); App.anunciar(`Operación ${accion} aplicada a ${ids.length} elementos.`);
+    App.cambio('objetos'); if(cs.length)App.cambio('cuadros'); App.anunciar(`Operación ${accion} aplicada a ${ids.length} elementos${cs.length?` y ${cs.length} cuadro(s) braille`:''}.`);
   }
   function alinear(tipo) {
     const a=elegidos().map(buscar).filter(o=>o&&!o.bloqueado); if(a.length<2) return;
@@ -194,7 +205,7 @@
     if(act!==$('obj-separacion-parejo'))$('obj-separacion-parejo').value=O.sepParejo(o);
     $('obj-parejo').disabled=!cerrado;$('obj-separacion-parejo').disabled=!cerrado||!O.usaParejo(o);
   }
-  App.alCambiar(pintarParejo);  App.EditorObjetos={crear,seleccionar,operar,alinear,buscar,reemplazar,transformarSeleccion,enderezarSeleccion};
+  App.alCambiar(pintarParejo);  App.EditorObjetos={crear,seleccionar,operar,cuadrosDeGrupos,alinear,buscar,reemplazar,transformarSeleccion,enderezarSeleccion};
   document.addEventListener('keydown',ev=>{
     if(App.atajosBloqueados(ev)||ev.target.id==='lienzo')return;
     if(ev.key==='Delete'){operar('borrar');ev.preventDefault();}

@@ -1,0 +1,17 @@
+[
+ {
+  "archivo": "chubut.plantilla.json",
+  "nombre": "Mapa de Chubut (hoja horizontal)",
+  "descripcion": "Contorno de la provincia, hoja A4 horizontal."
+ },
+ {
+  "archivo": "argentina-horizontal.plantilla.json",
+  "nombre": "Mapa de Argentina (hoja horizontal)",
+  "descripcion": "Mapa del país en hoja A4 horizontal."
+ },
+ {
+  "archivo": "argentina-vertical.plantilla.json",
+  "nombre": "Mapa de Argentina (hoja vertical)",
+  "descripcion": "Mapa del país en hoja A4 vertical."
+ }
+]

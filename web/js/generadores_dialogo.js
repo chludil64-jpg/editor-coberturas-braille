@@ -80,7 +80,7 @@
     const tipo = $('mat-tipo').value, p = App.pagina(), grupo = App.nuevoId('g'), base = (p.objetos || []).length;
     const ordenados = r.objetos.map((o, i) => ({ o, i })).sort((a, b) => (a.o.datos.orden - b.o.datos.orden) || (a.i - b.i)).map(q => q.o);
     const objs = ordenados.map((o, i) => O.crearObjeto(o.tipo, Object.assign({}, o.datos, { id: App.nuevoId('o'), capa: 'dibujo', grupo, orden: base + i })));
-    const cuadros = r.rotulos.map(t => ({ id: App.nuevoId('c'), texto: t.texto, x: t.x, y: t.y, tinta: null, alineacion: 'libre',
+    const cuadros = r.rotulos.map(t => ({ id: App.nuevoId('c'), texto: t.texto, x: t.x, y: t.y, tinta: null, alineacion: 'libre', grupo,
       opciones: { mayusculas: 'signo', palabraMayusculas: 'doble' } }));
     App.registrar('Insertar plantilla: ' + NOMBRES[tipo]);
     p.objetos.push(...objs);
