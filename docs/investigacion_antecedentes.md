@@ -32,7 +32,7 @@
   - accesible con teclado y lector de pantalla.
 - **Transcripción:** los errores en fracciones, números mixtos, ordinales, separadores y cifras agrupadas al partir renglones están **corregidos en la 2.0.10** (commits `80e62d5` y `862a0d1`). La ficha de Chubut todavía publica la 2.0.9: falta subir los zips.
 - **Brechas:**
-  - un solo modelo validado (Everest-D V4); la ficha de Chubut declara también la V3, sin una matriz por modelo;
+  - solo dos modelos probados (Everest-D V3 y V4, prueba del autor del 9/12/2026); falta una matriz por modelo y firmware;
   - no hay piloto con usuarios ni medición del ahorro de tiempo;
   - no hay biblioteca de gráficos ni graficador de funciones;
   - el ejecutable no está firmado;
@@ -47,7 +47,7 @@
 
 | Programa | Responsable | Precio | Licencia | Español | Impresoras | Estado |
 |---|---|---|---|---|---|---|
-| **Editor Braille** | M. Chludil (Chubut) | Gratis | MIT (el `.exe` incluye PyMuPDF, AGPL) | Sí, rioplatense | Everest-D V4 validada; la ficha declara también la V3 **[V]** | Activo, v2.0.10 (la ficha muestra 2.0.9) |
+| **Editor Braille** | M. Chludil (Chubut) | Gratis | MIT (el `.exe` incluye PyMuPDF, AGPL) | Sí, rioplatense | Everest-D V3 y V4, probadas en impresoras reales | Activo, v2.0.10 (la ficha muestra 2.0.9) |
 | TactileView 3 | Thinkable → HumanWare | USD 295 a 775 según el revendedor **[P]**; USD 595 en APH (según Codex) **[NV]**; gratis con PageBlaster **[V]** | Propietaria, compra única | Sí, según el manual de 2024 y la tienda **[V]** | Varias, incluidas Index; tinta y braille en Everest **[V]** | v3.0, 13/08/2025 **[V]** |
 | Index Braille Tactile Graphics | Index Braille | **Gratis [V]** | Propietaria | NV | La página lista modelos V5; la V4 no está confirmada **[V]** | Activo (2026) |
 | Index WinBraille | Index Braille | Gratis con cada impresora Index, en su época **[P]** | Propietaria | Manual en español (2006, según Codex) **[NV]** | Index | Antiguo; Windows 2000/XP según una fuente **[P]** |
@@ -181,7 +181,7 @@ La afirmación a poner a prueba es: **«reduce el trabajo de convertir materiale
 ### 7.3 Calibración repetible y compatibilidad
 
 - **Carpeta por ejemplo:** PDF original, proyecto editable, prueba 1:1, perfil, foto del resultado con descripción, versión, modelo, firmware, orientación, soporte y conexión.
-- **Matriz de compatibilidad** con estados *verificado*, *declarado* y *pendiente*. Hoy la Everest-D V4 está verificada y la V3 solo declarada; conviene que la ficha de Chubut lo diga así.
+- **Matriz de compatibilidad** con estados *verificado*, *declarado* y *pendiente*. Hoy están verificadas la Everest-D V4 y la V3 (prueba del autor del 9/12/2026); conviene registrar el firmware y el soporte de cada prueba.
 - **Otros modelos:** Basic-D y la familia V5 se suman **cuando el piloto o la demanda lo justifiquen**, en perfiles aparte y sin tocar `motor/index_v4.py`.
 
 ### 7.4 Desarrollo, según lo que muestre el piloto
@@ -207,7 +207,7 @@ La afirmación a poner a prueba es: **«reduce el trabajo de convertir materiale
 | Riesgo | Mitigación |
 |---|---|
 | Comparables gratuitos o del fabricante (Index Tactile Graphics, Biblos) y pagos con tinta y braille (TactileView 3) | Comunicar el **flujo PDF → cuadros en su lugar → cobertura calibrada**, no «gratis» ni «tinta y braille» |
-| Compatibilidad declarada sin validar (V3) | Matriz por modelo |
+| Otros modelos (Basic-D, V5) sin probar | Matriz por modelo y firmware |
 | Transcripción sin revisión externa | Revisión de [signos_braille.md](signos_braille.md) por un transcriptor; casos de prueba con las celdas esperadas (los de la 2.0.10 ya están) |
 | Escaneos sin capa de texto | Aviso y OCR local optativo |
 | `.exe` sin firma y bajo AGPL por PyMuPDF | Firma de código (con costo: consultar antes); mantener visible el aviso AGPL |
@@ -218,7 +218,7 @@ La afirmación a poner a prueba es: **«reduce el trabajo de convertir materiale
 
 ## 8. Recomendaciones (en orden)
 
-1. Publicar la 2.0.10 en la ficha de Chubut y corregir la compatibilidad: V4 verificada, V3 declarada.
+1. Publicar la 2.0.10 en la ficha de Chubut, con la Everest-D V3 y V4 como modelos probados.
 2. Hacer el piloto comparado (§7.2) con lectores braille y medir tiempo, errores y alineación.
 3. Pedir una revisión externa de la transcripción CBE y CMU 2024.
 4. Armar la carpeta de calibración repetible y la matriz de compatibilidad.
