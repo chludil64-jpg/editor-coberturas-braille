@@ -11,7 +11,12 @@ la revise un especialista. Los puntos se numeran como en la CBE: 1-2-3 columna i
   (cap. 6, 8, 12 y 14). Es posterior a [B1] y prevalece cuando difieren.
 - **[B5]** *Signografía matemática*, Guías de la CBE, 1.ª ed., Madrid 2007 (cap. 1 a 6; basada en el
   Código Matemático Unificado). El B 5 ya fue reemplazado por el *Código matemático unificado para
-  Iberoamérica* (CIB, 2.ª ed. 2024), que **no se pudo consultar**: conviene cotejar con él.
+  Iberoamérica* (CIB, 2.ª ed. 2024).
+- **[CMU]** *Código matemático unificado para Iberoamérica*, Consejo Iberoamericano del Braille, 2.ª ed.,
+  abril de 2024 (cap. 2 y apéndice 3). Consultado en diciembre de 2026 para números enteros, decimales,
+  mixtos y flechas.
+- Para ordinales, agrupación de cifras y abreviaturas se cotejó el **B 2 versión 2 (enero de 2022)**,
+  §8.1 y §8.3 (la versión 4, de 2026, no se pudo abrir como texto; conviene confirmar que no cambió).
 
 ⚠ = regla dudosa o con diferencias entre documentos (ver notas al final).
 
@@ -58,7 +63,11 @@ Monedas ([B1] ficha 10): `€` 456-15 · `$` 456-234 · `¢` 45-14 · `£` 5-234
 | Signo | Puntos | Fuente | |
 |---|---|---|---|
 | signo de número (antes de cada número) | 3456 | B1 6-1 | |
-| punto de millares / coma decimal | 3 / 2 | B1 6-2, 6-3 | |
+| separador de grupos de tres cifras (`31.720`, `3 802 197`, también con espacio no separable o estrecho) | 3 | CMU 2.2, B2 8.1 | |
+| separador decimal (`3,2`, `3.2`, `3’2`) | 2 | CMU 2.3, B2 8.1 | ⚠ 12 |
+| ordinal `1.º` `1º` `2.ª` `1.er` `3.er` | signo de número, cifras en posición baja, `o`/`a` (`er` → `r`): 3456-2-135, 3456-23-1, 3456-2-1235 | B2 8.3 | ⚠ 13 |
+| abreviatura con letra voladita `n.º` `N.º` `M.ª` | letras normales: 1345-3-135, 46-1345-3-135, 46-134-3-1 | B2 (abreviaturas) | |
+| número mixto `2½`, `3¾` | parte entera, y la fracción con su propio signo de número: 3456-12-3456-1-23 | CMU 2.4 | |
 | letra a-j pegada a un número | 5 antes de la letra | B1 6-3 | |
 | `+` suma | 235 | B1 9-1, B5 4.1 | |
 | `−` `-` resta, signo negativo | 36 | B1 9-1, B5 4.1 | |
@@ -75,7 +84,7 @@ Monedas ([B1] ficha 10): `€` 456-15 · `$` 456-234 · `¢` 45-14 · `£` 5-234
 | `≈` aproximadamente igual | 4-2356 | B5 4.2 | ⚠ 8 |
 | `%` | 456-356 | B1 9-1, B5 4.4 | |
 | `‰` | 456-356-356 | B1 9-1, B5 4.4 | |
-| `°` grado (también `º` después de un número) | 356 | B2 14.1 | |
+| `°` grado (también `º` delante de C, F, K o de una cifra: `20ºC`, `9º18′`) | 356 | B2 14.1, 14.2 | ⚠ 13 |
 | `′` minuto / prima | 1256 | B2 14.1, B5 2.3.1 | |
 | `″` segundo / segunda | 1256-1256 | B2 14.1, B5 2.3.1 | |
 | `√` raíz cuadrada | 1246-156 | B5 5.3 | ⚠ 9 |
@@ -122,7 +131,23 @@ Números en posición baja ([B5] 3.2.2): 1 = 2 · 2 = 23 · 3 = 25 · 4 = 256 ·
 11. **Fracciones.** [B1] (2005) y [B5] (2007) escriben numerador en posición baja y denominador normal; [B2] v3.1
     (posterior) lo invierte: numerador normal y denominador en posición baja. Se siguió [B2]. Si el especialista
     prefiere la forma anterior, es un cambio de una línea en `braille_es.js`. Dos números con barra (`13/12`)
-    se toman siempre como fracción.
+    se toman siempre como fracción (no se convierten en fecha). La puntuación que sigue a la fracción
+    (`3/4.`, `3/4,`, `½;`) queda fuera de ella. El [CMU] 2.4 coincide con [B2] v3.1 (numerador arriba,
+    denominador en posición baja) y pide un cajetín en blanco después de la fracción, que el programa
+    no agrega. Número mixto pegado (`2½`): la fracción repite el signo de número, como en el [CMU] 2.4
+    (`3 1/5` = 3456-14-3456-1-26); así no se confunde con `21/2`.
+12. **Punto decimal.** El punto 2 se usa solo en contexto decimal claro: un único punto en el número que
+    no separa un grupo de tres cifras (`3.2`, `0.125`, `1234.5`). `31.720`, `1.000` y `3.250` se toman como
+    millares (punto 3); con coma decimal (`1.234,50`) el punto es de millares; `10.30 h` es hora y varios
+    puntos (`18.12.2026`, versiones) siguen con punto 3. Cifras separadas por espacio solo se juntan si
+    cada grupo siguiente tiene exactamente tres cifras (`3 802 197`); `12 34` son dos números.
+13. **Ordinal `º` frente a grado.** Según [B2] 8.3, `º` después de un número es ordinal: `45º` ahora se
+    transcribe como «45.º» (3456-256-26-135). Para grados hay que escribir `°` (U+00B0). Se conserva como
+    grado `º` delante de C, F o K (`20ºC`, `20 ºC`, el propio [B2] escribe `ºF`) o de otra cifra (`9º18′`).
+14. **Flecha `→`.** No tiene un signo único en las fuentes: el [CMU] usa 25-2 para «tiende a» (9.2,
+    límites), 25-135 para «implica» y como flecha derecha del apéndice 3, y 25-25 entre conjuntos en una
+    aplicación (`f: A→B`). [B1] y [B2] no la incluyen. Como depende del significado, `→` (y las demás
+    flechas) sigue sin transcripción y la interfaz avisa; el docente elige el signo según el contexto.
 
-Sin transcripción (se avisa en pantalla): `#`, `§`, ordinales `º` `ª` después de números ordinales, y letras
-fuera del alfabeto español (salvo `π`).
+Sin transcripción (se avisa en pantalla): `#`, `§`, flechas (`→` `←` `↑` `↓`, nota 14), y letras fuera del
+alfabeto español (salvo `π`).

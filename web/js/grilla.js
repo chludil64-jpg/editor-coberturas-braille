@@ -129,7 +129,14 @@
     const salida = [];
     for (const linea of String(texto).split('\n')) {
       let actual = '';
-      for (const palabra of linea.split(/\s+/).filter(Boolean)) {
+      // Los grupos de tres cifras de un número (3 802 197) no se separan en renglones distintos.
+      const palabras = [];
+      for (const p of linea.split(/\s+/).filter(Boolean)) {
+        const n = palabras.length;
+        if (n && /^\d{3}(?![\d/])/.test(p) && /(^|\D)\d{1,3}(\s\d{3})*$/.test(palabras[n - 1])) palabras[n - 1] += ' ' + p;
+        else palabras.push(p);
+      }
+      for (const palabra of palabras) {
         const prueba = actual ? actual + ' ' + palabra : palabra;
         const n = BrailleES.transcribir(prueba).renglones[0].length;
         if (n <= maxCeldas || !actual) actual = prueba;

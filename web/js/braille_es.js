@@ -91,6 +91,13 @@
     '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+', 'ⁿ': 'n' };
   const MARCA = '';              // marca interna: «superíndice a la derecha»
   const FRACCIONES = { '½': '1/2', '¼': '1/4', '¾': '3/4' };
+  // Marca interna entre la parte entera y la fracción de un número mixto (2½): [CMU 2.4] la
+  // fracción repite el signo de número (3 1/5 = #c#a?), así 2½ no se confunde con 21/2.
+  const MIXTO = '\uE001';
+  // Espacios que separan grupos de tres cifras en tinta (3 802 197): normal, no separable,
+  // estrecho no separable y fino. [CMU 2.2][B2 8.1] en braille se separan con el punto 3.
+  const ESPACIOS_GRUPO = ' \u00A0\u202F\u2009';
+  const RE_GRUPOS = new RegExp('^(\\d{1,3})((?:[' + ESPACIOS_GRUPO + ']\\d{3})+)(?![\\d/])');
 
   const SIGNO_MAYUSCULA = [4, 6];
   const SIGNO_NUMERO = [3, 4, 5, 6];
@@ -106,10 +113,30 @@
     return c >= '0' && c <= '9';
   }
 
+  /**
+   * ¿El punto en chars[i] (entre dos cifras) es separador decimal? [CMU 2.3][B2 8.1]
+   * Solo en contexto decimal claro: un único punto en el número, que no separa un grupo
+   * de tres cifras (31.720, 1.000), no convive con una coma decimal (1.234,50) y no es una
+   * hora (10.30 h). Varios puntos (fechas 18.12.2026, versiones) siguen con el punto 3.
+   */
+  function esPuntoDecimal(chars, i) {
+    const sep = ch => ch === '.' || ch === ',' || ch === "'" || ch === '’';
+    let a = i, b = i;
+    while (a > 0 && (esDigito(chars[a - 1]) || sep(chars[a - 1]))) a--;
+    while (b + 1 < chars.length && (esDigito(chars[b + 1]) || sep(chars[b + 1]))) b++;
+    const numero = chars.slice(a, b + 1).join('').replace(/\D+$/, '');
+    if ((numero.match(/\./g) || []).length !== 1 || /[,'’]/.test(numero)) return false;
+    const [antes, despues] = numero.split('.');
+    if (despues.length === 3 && antes !== '0' && antes.length <= 3) return false;
+    const sigue = chars.slice(a + numero.length).join('');
+    if (despues.length === 2 && /^\s?h(?:s|oras?)?(?!\p{L})/u.test(sigue)) return false;
+    return true;
+  }
+
   /** Normaliza exponentes (², ^n) y fracciones tipográficas antes de recorrer la línea. */
   function prepararLinea(linea) {
     return linea
-      .replace(/[½¼¾]/g, f => FRACCIONES[f])
+      .replace(/(\d?)([½¼¾])/g, (_, d, f) => (d ? d + MIXTO : '') + FRACCIONES[f])
       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ]+/g, run => MARCA + Array.from(run).map(k => SUPERINDICES[k]).join(''))
       .replace(/\^(-?[\p{L}\d]+)/gu, MARCA + '$1');
   }
@@ -146,9 +173,37 @@
           enPalabraMayus = false;
           continue;
         }
+        if (c === MIXTO) {
+          enNumero = false;  // la fracción del número mixto lleva su propio signo de número
+          continue;
+        }
         if (esDigito(c) && !enNumero && chars[i - 1] !== '/') {
+          const resto = chars.slice(i).join('');
+          // Ordinal [B2 8.3]: signo de número, cifras en posición baja (5.ª serie) y «o»/«a»
+          // (1.º = 3456-2-135, 2.ª = 3456-23-1); «primer» y «tercer»: 1.er = 3456-2-1235.
+          // «º» seguido de C, F, K o de una cifra es grado (20ºC, 9º18′): no entra acá.
+          const o = /^(\d+)(?:\.?([ºª])(?![\p{L}\d′″'’])|\.?er(?!\p{L}))/u.exec(resto);
+          if (o && (o[2] || o[1] === '1' || o[1] === '3')) {
+            celdas.push(SIGNO_NUMERO.slice());
+            for (const d of o[1]) celdas.push(BAJOS[d].slice());
+            celdas.push(o[2] === 'ª' ? LETRAS.a.slice() : o[2] ? LETRAS.o.slice() : LETRAS.r.slice());
+            i += Array.from(o[0]).length - 1;
+            enPalabraMayus = false;
+            continue;
+          }
+          // Número con grupos de tres cifras separados por espacios (3 802 197) [CMU 2.2].
+          const g = RE_GRUPOS.exec(resto);
+          if (g) {
+            celdas.push(SIGNO_NUMERO.slice());
+            for (const d of g[0]) celdas.push(esDigito(d) ? DIGITOS[d].slice() : [3]);
+            i += g[0].length - 1;
+            enNumero = true;
+            enPalabraMayus = false;
+            continue;
+          }
           // Fracción simple n/m [B2 8.4]: signo de número, numerador normal, denominador en posición baja.
-          const m = /^(\d+)\/(\d+)(?![\d/.,]|\p{L})/u.exec(chars.slice(i).join(''));
+          // La puntuación que la sigue (3/4. 3/4, ½;) queda fuera de la fracción.
+          const m = /^(\d+)\/(\d+)(?![\d/]|[.,'’]\d|\p{L})/u.exec(resto);
           if (m) {
             celdas.push(SIGNO_NUMERO.slice());
             for (const d of m[1]) celdas.push(DIGITOS[d].slice());
@@ -165,13 +220,32 @@
           enPalabraMayus = false;
           continue;
         }
-        if ((c === '.' || c === ',') && enNumero && i + 1 < chars.length && esDigito(chars[i + 1])) {
-          // Punto de miles o coma decimal dentro de un número: sigue el modo número.
-          celdas.push(c === '.' ? [3] : [2]);
+        if ((c === '.' || c === ',' || c === "'" || c === '’') && enNumero && i + 1 < chars.length && esDigito(chars[i + 1])) {
+          // Dentro de un número: separador de grupos = punto 3; decimal (coma, punto o
+          // apóstrofo) = punto 2 [CMU 2.2, 2.3][B2 8.1]. Sigue el modo número.
+          celdas.push(c === '.' && !esPuntoDecimal(chars, i) ? [3] : [2]);
           continue;
         }
-        const gradoOrdinal = c === 'º' && i > 0 && esDigito(chars[i - 1]);
-        if (esLetra(c) && !PUNTUACION[c] && !gradoOrdinal) {
+        if ((c === 'º' || c === 'ª') && i > 0) {
+          const previo = chars[i - 1];
+          const unidad = /^[CFK](?!\p{L})/u.test(chars.slice(i + 1).join(''));
+          const grado = c === 'º' && (esDigito(previo) ||
+            (unidad && /\s/u.test(previo) && i > 1 && esDigito(chars[i - 2])));
+          if (grado) {
+            // «20ºC», «20 ºC», «9º18′»: grado escrito con el indicador ordinal [B2 14.1, 14.2].
+            for (const p of PUNTUACION['°']) celdas.push(p.slice());
+            enNumero = false;
+            enPalabraMayus = false;
+            continue;
+          }
+          if (esLetra(previo) || (previo === '.' && i > 1 && esLetra(chars[i - 2]))) {
+            // Abreviatura con letra voladita: n.º = 1345-3-135, M.ª = 46-134-3-1 [B2, tabla de abreviaturas].
+            celdas.push((c === 'º' ? LETRAS.o : LETRAS.a).slice());
+            enNumero = false;
+            continue;
+          }
+        }
+        if (esLetra(c) && !PUNTUACION[c]) {
           const minus = c.toLowerCase();
           const celda = LETRAS[minus];
           if (!celda) {
@@ -213,8 +287,6 @@
           // Apóstrofo entre dos letras [B1 4-3]; en otro caso, comilla interior [B1 4-2].
           const entreLetras = i > 0 && esLetra(chars[i - 1]) && i + 1 < chars.length && esLetra(chars[i + 1]);
           punt = entreLetras ? APOSTROFO : INTERIOR;
-        } else if (c === 'º' && i > 0 && esDigito(chars[i - 1])) {
-          punt = PUNTUACION['°']; // «45º» escrito con el indicador ordinal: se toma como grado
         }
         enNumero = false;
         enPalabraMayus = false;

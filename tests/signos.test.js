@@ -111,7 +111,9 @@ test('50 % [B1 9-1: #e%° → número y 456-356]', () => {
 test('45° y °C [B2 14.1: #i>#ahü; B2 14.2: 356-46-14]', () => {
   assert.deepEqual(celdas('45°'), [NUM, [1, 4, 5], [1, 5], [3, 5, 6]]);
   assert.deepEqual(celdas('45 °C'), [NUM, [1, 4, 5], [1, 5], [], [3, 5, 6], MAY, [1, 4]]);
-  assert.deepEqual(celdas('45º'), celdas('45°'));
+  // «º» delante de C, F o K, o de una cifra, sigue siendo grado; solo (45º) es ordinal [B2 8.3]
+  assert.deepEqual(celdas('20ºC'), celdas('20°C'));
+  assert.deepEqual(celdas('20 ºC'), celdas('20 °C'));
   assert.deepEqual(celdas("9°18′27″"),
     [NUM, [2, 4], [3, 5, 6], NUM, [1], [1, 2, 5], [1, 2, 5, 6], NUM, [1, 2], [1, 2, 4, 5], [1, 2, 5, 6], [1, 2, 5, 6]]);
 });
@@ -147,4 +149,98 @@ test('puntuación en texto corrido', () => {
 
 test('el carácter § sigue sin transcripción y se avisa', () => {
   assert.deepEqual(sin('§'), ['§']);
+});
+
+// ---- Regresiones de la versión 2.0.9 ----
+const BAJ = { 1: [2], 2: [2, 3], 3: [2, 5], 4: [2, 5, 6] };
+
+test('fracción seguida de puntuación: la puntuación queda fuera [B2 8.4]', () => {
+  const tresCuartos = [NUM, [1, 4], BAJ[4]];
+  assert.deepEqual(celdas('3/4'), tresCuartos);
+  assert.deepEqual(celdas('¾'), tresCuartos);
+  assert.deepEqual(celdas('3/4.'), [...tresCuartos, [3]]);
+  assert.deepEqual(celdas('¾.'), [...tresCuartos, [3]]);
+  assert.deepEqual(celdas('3/4, luego').slice(0, 5), [...tresCuartos, [2], []]);
+  assert.deepEqual(celdas('½,'), [NUM, [1], BAJ[2], [2]]);
+  assert.deepEqual(celdas('(3/4)'), [[1, 2, 6], ...tresCuartos, [3, 4, 5]]);
+  assert.deepEqual(sin('3/4. 3/4, ½; ¾:'), []);
+  // un decimal o una fecha después de la barra no son fracción
+  assert.deepEqual(celdas('3/4,5'), [NUM, [1, 4], [6], [2], NUM, [1, 4, 5], [2], [1, 5]]);
+});
+
+test('número mixto: la fracción repite el signo de número [CMU 2.4: 3 1/5 = #c#a?]', () => {
+  assert.deepEqual(celdas('2½'), [NUM, [1, 2], NUM, [1], BAJ[2]]);
+  assert.deepEqual(celdas('3¾'), [NUM, [1, 4], NUM, [1, 4], BAJ[4]]);
+  assert.notDeepEqual(celdas('2½'), celdas('21/2'));
+  assert.notDeepEqual(celdas('3¾'), celdas('33/4'));
+  assert.deepEqual(celdas('21/2'), [NUM, [1, 2], [1], BAJ[2]]);
+  assert.deepEqual(celdas('33/4'), [NUM, [1, 4], [1, 4], BAJ[4]]);
+  assert.deepEqual(celdas('2½.'), [NUM, [1, 2], NUM, [1], BAJ[2], [3]]);
+});
+
+test('ordinales: signo de número, cifras bajas y o/a [B2 8.3: 1.º = 3456-2-135, 2.ª = 3456-23-1]', () => {
+  const primero = [NUM, [2], L.o];
+  assert.deepEqual(celdas('1.º'), primero);
+  assert.deepEqual(celdas('1º'), primero);
+  assert.deepEqual(celdas('1º año'), [...primero, [], L.a, L['ñ'], L.o]);
+  assert.deepEqual(celdas('1.º año'), celdas('1º año'));
+  assert.deepEqual(celdas('2.ª actividad').slice(0, 4), [NUM, [2, 3], L.a, []]);
+  assert.deepEqual(celdas('2ª'), [NUM, [2, 3], L.a]);
+  assert.deepEqual(celdas('21.º'), [NUM, [2, 3], [2], L.o]);
+  assert.deepEqual(celdas('1.er'), [NUM, [2], L.r]);    // B2 8.3: 3456-2-1235
+  assert.deepEqual(celdas('3er'), [NUM, [2, 5], L.r]);   // B2 8.3: 3456-25-1235
+  assert.deepEqual(sin('1.º año, 2.ª actividad, 3.er grado'), []);
+});
+
+test('N.º y otras abreviaturas con letra voladita no son ordinales [B2: n.º = 1345-3-135]', () => {
+  assert.deepEqual(celdas('n.º'), [L.n, [3], L.o]);
+  assert.deepEqual(celdas('N.º 5'), [MAY, L.n, [3], L.o, [], NUM, [1, 5]]);
+  assert.deepEqual(celdas('Nº 5'), [MAY, L.n, L.o, [], NUM, [1, 5]]);
+  assert.deepEqual(celdas('M.ª'), [MAY, L.m, [3], L.a]);   // B2: 46-134-3-1
+  assert.deepEqual(sin('N.º 5, M.ª'), []);
+});
+
+test('grados reales: 45° y 20 °C siguen igual [B2 14.1, 14.2]', () => {
+  assert.deepEqual(celdas('45°'), [NUM, [1, 4, 5], [1, 5], [3, 5, 6]]);
+  assert.deepEqual(celdas('20 °C'), [NUM, [1, 2], [2, 4, 5], [], [3, 5, 6], MAY, [1, 4]]);
+  assert.deepEqual(celdas('9º18′27″'), celdas('9°18′27″'));
+});
+
+test('separador decimal: coma, punto o apóstrofo dan 3456-14-2-12 [CMU 2.3, B2 8.1]', () => {
+  const esperado = [NUM, [1, 4], [2], [1, 2]];
+  assert.deepEqual(celdas('3,2'), esperado);
+  assert.deepEqual(celdas('3.2'), esperado);
+  assert.deepEqual(celdas('3’2'), esperado);
+  assert.deepEqual(celdas("3'2"), esperado);
+  assert.deepEqual(celdas('0.125'), [NUM, [2, 4, 5], [2], [1], [1, 2], [1, 5]]);
+});
+
+test('agrupación de cifras: punto 3 entre grupos, también si en tinta hay espacios [CMU 2.2, B2 8.1]', () => {
+  const esperado = [NUM, [1, 4], [3], [1, 2, 5], [2, 4, 5], [1, 2], [3], [1], [2, 4], [1, 2, 4, 5]];
+  assert.deepEqual(celdas('3 802 197'), esperado);                       // CMU 2.2: #c.hjb.aig
+  assert.deepEqual(celdas('3 802 197'), esperado);             // espacio no separable
+  assert.deepEqual(celdas('3 802 197'), esperado);             // no separable estrecho
+  assert.deepEqual(celdas('3.802.197'), esperado);
+  assert.deepEqual(celdas('31.720'), [NUM, [1, 4], [1], [3], [1, 2, 4, 5], [1, 2], [2, 4, 5]]);
+  assert.deepEqual(celdas('1.234,50'), [NUM, [1], [3], [1, 2], [1, 4], [1, 4, 5], [2], [1, 5], [2, 4, 5]]);
+  assert.deepEqual(celdas('1 234,5'), [NUM, [1], [3], [1, 2], [1, 4], [1, 4, 5], [2], [1, 5]]);
+  // números sueltos separados por espacio no se juntan
+  assert.deepEqual(celdas('2 1/2'), [NUM, [1, 2], [], NUM, [1], BAJ[2]]);
+  assert.deepEqual(celdas('12 34'), [NUM, [1], [1, 2], [], NUM, [1, 4], [1, 4, 5]]);
+});
+
+test('horas y fechas no cambian', () => {
+  assert.deepEqual(celdas('10:30'), [NUM, [1], [2, 4, 5], [2, 5], NUM, [1, 4], [2, 4, 5]]);   // B2 14.3
+  assert.deepEqual(celdas('10.30 h'), [NUM, [1], [2, 4, 5], [3], [1, 4], [2, 4, 5], [], L.h]);
+  assert.deepEqual(celdas('18/12/2026'),
+    [NUM, [1], [1, 2, 5], [6], [2], NUM, [1], [1, 2], [6], [2], NUM, [1, 2], [2, 4, 5], [1, 2], [1, 2, 4]]);
+  assert.deepEqual(celdas('18.12.2026'),
+    [NUM, [1], [1, 2, 5], [3], [1], [1, 2], [3], [1, 2], [2, 4, 5], [1, 2], [1, 2, 4]]);
+  // 18/12 sin año no se convierte en fecha: queda como fracción
+  assert.deepEqual(celdas('18/12'), [NUM, [1], [1, 2, 5], [2], [2, 3]]);
+});
+
+test('flecha →: sin signo único en las referencias; se omite y se avisa', () => {
+  assert.deepEqual(celdas('A → B'), [MAY, L.a, [], [], MAY, L.b]);
+  assert.deepEqual(sin('A → B'), ['→']);
 });

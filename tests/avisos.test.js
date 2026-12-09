@@ -64,3 +64,15 @@ test('Comprobar: avisa formas chicas con lados inclinados, no rectángulos ni fo
   const sin = G.avisos(p, G.calcularPagina(p, { medidas: m }), perfil);
   assert.equal(sin.some(a => /escalonados/.test(a.mensaje)), false);
 });
+test('Comprobar: ordinales y abreviaturas ya no se avisan; la flecha sí', () => {
+  const m = { entrePuntos: 2.5, entreCeldas: 6, entreRenglones: 10 };
+  const perfil = { margenes_mm: { izquierdo: 0, derecho: 0, superior: 0, inferior: 0 } };
+  const p = { ancho: 297, alto: 210, objetos: [], trazos: [], cuadros: [
+    { id: 'ord', texto: '1.º año, 2.ª actividad, N.º 5', x: 20, y: 20 },
+    { id: 'num', texto: '2½ y 3/4. Total: 3 802 197', x: 20, y: 60 },
+    { id: 'fle', texto: 'A → B', x: 20, y: 100 }
+  ] };
+  const av = G.avisos(p, G.calcularPagina(p, { medidas: m }), perfil).filter(a => /sin transcripción/.test(a.mensaje));
+  assert.deepEqual(av.map(a => a.id), ['fle']);
+  assert.match(av[0].mensaje, /\(→\)/);
+});
