@@ -290,3 +290,17 @@ test('estilo de línea y relleno se aplica a todo el grupo; relleno solo a forma
   const mix=[Object.assign({},g[1],{linea:'punteada'}),g[2]];assert.equal(O.valorComun(mix,'linea'),null);
   assert.ok(O.objetoAPuntos(r.objetos[1],m).length>O.objetoAPuntos(g[1],m).length);
 });
+
+test('los puntos borrados siguen borrados aunque la forma se mueva fuera de la grilla', () => {
+  const mg = { entrePuntos: 2, grilla: { px: 2, py: 2 } };
+  const base = O.crearObjeto('polilinea', { id: 'b', vertices: [[10, 10], [40, 10], [40, 30]] });
+  const antes = O.objetoAPuntos(base, mg);
+  // Se borran con la goma de «Separar» (radio 0,01) tres puntos del tramo horizontal.
+  base.borrados = antes.filter(p => p[1] === 10 && p[0] >= 20 && p[0] <= 24).map(p => [p[0], p[1], 0.01]);
+  const conBorrados = O.objetoAPuntos(base, mg);
+  assert.equal(antes.length - conBorrados.length, 3);
+  for (const [dx, dy] of [[4, 2], [0.7, 0.3], [5.2, -1.1]]) {
+    const movida = O.mover(base, dx, dy);
+    assert.equal(O.objetoAPuntos(movida, mg).length, conBorrados.length, `movida ${dx},${dy}`);
+  }
+});

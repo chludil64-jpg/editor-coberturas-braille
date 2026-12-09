@@ -498,7 +498,17 @@
     } else if (arrastre.tipo === 'mover') {
       // Un clic con temblor no mueve nada ni agrega un paso al historial.
       if (!arrastre.registrado && Math.hypot(mm[0] - arrastre.inicio[0], mm[1] - arrastre.inicio[1]) * escala() < 4) return;
-      const dx = mm[0] - arrastre.ultimo[0], dy = mm[1] - arrastre.ultimo[1];
+      // Las formas se mueven de a pasos de grilla: así cada punto conserva su celda y los puntos borrados
+      // con la goma siguen borrados. Los cuadros braille solos se mueven libres.
+      let dx = mm[0] - arrastre.ultimo[0], dy = mm[1] - arrastre.ultimo[1];
+      if (App.ui.sel && App.ui.sel.tipo === 'objeto') {
+        const [px, py] = Objetos.pasos(App.medidas()), r3 = v => Math.round(v * 1000) / 1000;
+        const tx = r3(Math.round((mm[0] - arrastre.inicio[0]) / px) * px), ty = r3(Math.round((mm[1] - arrastre.inicio[1]) / py) * py);
+        const hecho = arrastre.hecho || [0, 0];
+        dx = r3(tx - hecho[0]); dy = r3(ty - hecho[1]);
+        if (!dx && !dy) return;
+        arrastre.hecho = [tx, ty];
+      }
       if (!dx && !dy) return;
       if (!arrastre.registrado) { App.registrar('Mover'); arrastre.registrado = true; }
       ponerMedicion(Medir.describir('mover', { dx: mm[0] - arrastre.inicio[0], dy: mm[1] - arrastre.inicio[1] }), mm);

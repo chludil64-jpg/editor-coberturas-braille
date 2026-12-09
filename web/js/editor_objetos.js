@@ -140,7 +140,12 @@
       App.anunciar(`${k==='linea'?'Línea':'Relleno'} «${valor}» aplicado a ${r.cambiados} objeto(s)`+(k==='relleno'&&r.cambiados<lista.length?'; el relleno solo vale para formas cerradas.':'.'));return;
     }
     App.registrar('Cambiar propiedad: '+k);let n=O.crearObjeto(o.tipo,o),b=O.caja(o);
-    if(k==='x'||k==='y')n=O.mover(n,k==='x'?valor-b.x0:0,k==='y'?valor-b.y0:0);
+    if(k==='x'||k==='y'){
+      // Con puntos borrados, la forma se corre de a pasos de grilla para que no reaparezcan.
+      let d=valor-(k==='x'?b.x0:b.y0);
+      if((o.borrados||[]).length){const p=O.pasos(App.medidas())[k==='x'?0:1];d=Math.round(Math.round(d/p)*p*1000)/1000;}
+      n=O.mover(n,k==='x'?d:0,k==='y'?d:0);
+    }
     else if(k==='ancho'||k==='alto'){
       const factor=k==='ancho'?(b.ancho?valor/b.ancho:1):(b.alto?valor/b.alto:1);
       n=O.escalar(n,k==='ancho'?factor:($('obj-proporcion').checked?factor:1),k==='alto'?factor:($('obj-proporcion').checked?factor:1),[b.x0,b.y0]);

@@ -409,7 +409,13 @@
         if (!cerca) salida.push([red(ix*px),red(iy*py)]);
       }
     }
-    return (o.borrados||[]).length?salida.filter(p=>!o.borrados.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<=q[2])):salida;
+    // Los borrados de un solo punto (radio chico) se comparan por celda de la grilla: si la forma se movió una
+    // distancia que no es múltiplo de la grilla, sus puntos caen en las celdas más cercanas a donde estaban
+    // los borrados, que se movieron con ella. Antes se comparaba la distancia exacta y reaparecían.
+    if(!(o.borrados||[]).length)return salida;
+    const celda=q=>Math.round(q[0]/px)+','+Math.round(q[1]/py), tol=0.49*Math.min(px,py);
+    const porCelda=new Set(o.borrados.filter(q=>q[2]<tol).map(celda)), goma=o.borrados.filter(q=>q[2]>=tol);
+    return salida.filter(p=>!porCelda.has(celda(p))&&!goma.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<=q[2]));
   }
   function objetoAPuntos(o,m) {
     if (!o || o.oculto) return [];

@@ -16,7 +16,7 @@
   const ICONOS = {
     'btn-nuevo-proyecto': 'file-plus', 'btn-guardar-como': 'save-all', 'btn-recuperar-copia': 'history',
     'btn-abrir-pdf': 'file-up', 'btn-abrir-ejemplo': 'book-open', 'btn-abrir-proyecto': 'folder-open', 'btn-guardar-proyecto': 'save',
-    'btn-nueva-horizontal': 'rectangle-horizontal', 'btn-nueva-vertical': 'rectangle-vertical',
+    'btn-nueva-horizontal': 'rectangle-horizontal', 'btn-nueva-vertical': 'rectangle-vertical', 'btn-girar-hoja': 'rotate-cw',
     'btn-exportar-disposicion': 'download', 'btn-importar-disposicion': 'upload',
     'btn-exp-pdf': 'file-down', 'btn-exp-png': 'image', 'btn-exp-prn': 'file-output', 'btn-exp-ibe': 'file-code',
     'btn-abrir-ibe': 'folder-input', 'btn-salir': 'power', 'btn-deshacer': 'undo-2', 'btn-rehacer': 'redo-2',

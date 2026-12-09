@@ -468,6 +468,24 @@
   }
   $('btn-nueva-horizontal').addEventListener('click', () => nuevaPagina(297, 210, 'Hoja A4 horizontal'));
   $('btn-nueva-vertical').addEventListener('click', () => nuevaPagina(210, 297, 'Hoja A4 vertical'));
+  /** Cambia la hoja actual de horizontal a vertical (o al revés) sin tocar lo que tiene: los elementos
+      quedan en el mismo lugar desde la esquina superior izquierda; avisa si alguno queda fuera. */
+  function girarHoja() {
+    const p = App.pagina();
+    if (p.pdfPagina) { App.anunciar('Esta hoja tiene un PDF de fondo con su propia orientación: no se puede girar. Creá una página nueva vertical u horizontal.'); return; }
+    if (App.Lienzo) App.Lienzo.cancelarPendiente();
+    App.registrar('Girar la hoja');
+    const antes = p.ancho > p.alto ? 'horizontal' : 'vertical';
+    [p.ancho, p.alto] = [p.alto, p.ancho];
+    const ahora = p.ancho > p.alto ? 'horizontal' : 'vertical';
+    p.nombre = !p.nombre ? 'Hoja A4 ' + ahora : p.nombre.replace(/(hoja (?:A4 )?)(horizontal|vertical)/i, (m, ini) => ini + ahora);
+    const fuera = (p.objetos || []).filter(o => { if (o.oculto) return false; const b = Objetos.caja(o); return b.x1 > p.ancho + 0.01 || b.y1 > p.alto + 0.01; }).length
+      + (p.cuadros || []).filter(c => c.x > p.ancho || c.y > p.alto).length;
+    App.cambio('pagina');
+    App.Lienzo.ajustarZoom();
+    App.anunciar(`Hoja girada: pasó de ${antes} a ${ahora} (${p.ancho} × ${p.alto} mm).` + (fuera ? ` Atención: ${fuera} elemento(s) quedan total o parcialmente fuera de la hoja; movelos o volvé a girarla. Control+Z deshace.` : ' Control+Z deshace.'));
+  }
+  $('btn-girar-hoja').addEventListener('click', girarHoja);
 
   $('btn-deshacer').addEventListener('click', () => App.deshacer());
   $('btn-rehacer').addEventListener('click', () => App.rehacer());
