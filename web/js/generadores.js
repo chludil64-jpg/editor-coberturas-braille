@@ -8,6 +8,7 @@
   const MEDIDAS_DEFECTO = { entrePuntos: 2.05, entreCeldas: 6.0, entreRenglones: 10.0 };
   const SEPARACION_MINIMA = 6;   // mm entre líneas paralelas para que se distingan al tacto
   const MARCA = 6;               // largo de una marca (3 mm a cada lado del eje)
+  const AIRE = 4;                // mm libres entre el dibujo y el braille (más que los 3 mm de «Separar el dibujo del braille»)
   const PUNTA = 3;               // largo de los tramos de una punta de flecha
   const MAX_PASOS = 100;
 
@@ -96,7 +97,7 @@
     if (flechas) {
       r.objetos.push(punta(x0, ejeY, [-1, 0], 'Flecha izquierda', 1), punta(x0 + largo, ejeY, [1, 0], 'Flecha derecha', 1));
     }
-    const rotAlto = altoRotulo(m), yRot = ejeY + MARCA / 2 + 2;
+    const rotAlto = altoRotulo(m), yRot = ejeY + MARCA / 2 + AIRE;
     let anchoMax = 0;
     for (let i = 0; i <= n; i++) {
       const x = x0 + margen + i * sep, valor = red(desde + i * paso);
@@ -137,7 +138,7 @@
     }
     const ext = PUNTA * 2;                                        // el eje sobresale para la flecha
     const anchoMaxY = Math.max(...Array.from({ length: ny + 1 }, (_, i) => anchoRotulo(coma(yDesde + i * paso), m)));
-    const ml = Math.max(8, anchoMaxY + MARCA / 2 + 2), mt = ext, mb = MARCA / 2 + 2 + altoRotulo(m) + 1;
+    const ml = Math.max(8, anchoMaxY + MARCA / 2 + AIRE), mt = ext, mb = MARCA / 2 + AIRE + altoRotulo(m) + 1;
     const px0 = x0 + ml, py0 = y0 + mt;                           // esquina superior izquierda del área de valores
     const cruceX = xDesde <= 0 && xHasta >= 0 ? 0 : xDesde, cruceY = yDesde <= 0 && yHasta >= 0 ? 0 : yDesde;
     const ejeX = px0 + (cruceX - xDesde) * sx, ejeY = py0 + (yHasta - cruceY) * sy;
@@ -159,7 +160,12 @@
     r.objetos.push(linea([[ejeX, py0 + alto], [ejeX, py0 - ext]], 'Eje y', 2), punta(ejeX, py0 - ext, [0, -1], 'Flecha eje y', 2));
     // Marcas y números.
     const rotAlto = altoRotulo(m);
-    const poner = (texto, x, y) => r.rotulos.push({ texto, x, y });
+    // Un número que pisaría a otro ya puesto (con 2 mm de margen) se omite: así no se enciman
+    // el -1 del eje x y el -1 del eje y cerca del origen.
+    const pisa = (texto, x, y) => { const w = anchoRotulo(texto, m);
+      return r.rotulos.some(q => { const qw = anchoRotulo(q.texto, m);
+        return x < q.x + qw + 2 && q.x < x + w + 2 && y < q.y + rotAlto + 2 && q.y < y + rotAlto + 2; }); };
+    const poner = (texto, x, y) => { if (!pisa(texto, x, y)) r.rotulos.push({ texto, x, y }); };
     let anchoMaxX = 0;
     for (let i = 0; i <= nx; i++) {
       const v = red(xDesde + i * paso), x = posX(v), esCruce = Math.abs(v - cruceX) < 1e-9;
@@ -169,7 +175,7 @@
         // el extremo final, si no es múltiplo de «cada», solo se rotula si no pisa al número anterior
         if (i % cada !== 0 && sepX * (i % cada) < w + m.entreCeldas) continue;
         anchoMaxX = Math.max(anchoMaxX, w);
-        poner(t, x - w / 2, ejeY + MARCA / 2 + 1);
+        poner(t, x - w / 2, ejeY + MARCA / 2 + AIRE);
       }
     }
     for (let j = 0; j <= ny; j++) {
@@ -178,15 +184,15 @@
       if (!esCruce && (j % cada === 0 || j === ny)) {
         const t = coma(v), w = anchoRotulo(t, m);
         if (j % cada !== 0 && sepY * (j % cada) < rotAlto + 2) continue;
-        poner(t, ejeX - MARCA / 2 - 1.5 - w, y - rotAlto / 2);
+        poner(t, ejeX - MARCA / 2 - AIRE - w, y - rotAlto / 2);
       }
     }
     if (xDesde <= 0 && xHasta >= 0 && yDesde <= 0 && yHasta >= 0) {
       const w = anchoRotulo('0', m);
-      poner('0', ejeX - MARCA / 2 - 1.5 - w, ejeY + MARCA / 2 + 1);
+      poner('0', ejeX - MARCA / 2 - AIRE - w, ejeY + MARCA / 2 + AIRE);   // se omite si pisa a otro número
     }
-    poner('x', px0 + ancho + ext + 3, ejeY - rotAlto / 2);
-    poner('y', ejeX + 3, py0 - ext - rotAlto / 2);
+    poner('x', px0 + ancho + ext + AIRE, ejeY - rotAlto / 2);
+    poner('y', ejeX + AIRE, py0 - ext - rotAlto / 2);
     revisarEtiquetas(r, m, cada * sepX, anchoMaxX, cada, 'x');
     if (cada * sepY < rotAlto + 2) r.avisos.push(`Los números del eje y quedan a ${red(cada * sepY)} mm entre sí y no entran (necesitan ${red(rotAlto + 2)} mm). Etiquetá cada más marcas o agrandá la plantilla.`);
     r.ancho = ml + ancho + ext + 8; r.alto = mt + alto + mb;

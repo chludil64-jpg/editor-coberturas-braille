@@ -72,7 +72,13 @@ test('ejes cartesianos -5 a 5 sin cuadrícula', () => {
   assert.equal(r.objetos.filter(o => /^Marca y/.test(o.datos.nombre)).length, 10);
   assert.equal(cuenta(r, 'linea', d => d.linea === 'punteada'), 0);
   const textos = r.rotulos.map(t => t.texto);
-  assert.ok(textos.includes('x') && textos.includes('y') && textos.includes('-5') && textos.includes('5') && textos.includes('0'));
+  assert.ok(textos.includes('x') && textos.includes('y') && textos.includes('-5') && textos.includes('5'));
+  assert.ok(!textos.includes('0'), 'el 0 del origen pisaría al -1: se omite');
+});
+
+test('ejes: el 0 del origen se pone si no pisa a otro número', () => {
+  const r = G.ejesCartesianos({ xDesde: -4, xHasta: 4, yDesde: -4, yHasta: 4, paso: 1, etiquetasCada: 4, ancho: 120, alto: 120 });
+  assert.ok(r.rotulos.some(t => t.texto === '0'));
   assert.ok(r.ancho > 100 && r.alto > 100);
 });
 

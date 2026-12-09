@@ -668,11 +668,12 @@
   <label>Plantilla <select id="mat-tipo"><option value="recta">Recta numérica</option><option value="ejes">Ejes cartesianos</option><option value="fraccion">Fracciones</option></select></label>
   <div id="mat-recta" class="mat-campos">
     <div class="fila dos"><label>Desde <input id="mat-r-desde" type="number" step="any" value="0"></label><label>Hasta <input id="mat-r-hasta" type="number" step="any" value="10"></label><label>Paso <input id="mat-r-paso" type="number" step="any" min="0" value="1"></label></div>
-    <div class="fila dos"><label>Numerar cada (marcas) <input id="mat-r-cada" type="number" min="1" step="1" value="1"></label><label>Largo (mm) <input id="mat-r-largo" type="number" min="20" step="any" value="220"></label><label><input id="mat-r-flechas" type="checkbox" checked> Puntas de flecha</label></div>
+    <div class="fila dos"><label>Numerar cada (marcas) <input id="mat-r-cada" type="number" min="1" step="1" value="1"></label><label>Largo (mm) <input id="mat-r-largo" type="number" min="20" step="any" value="220"></label></div>
+    <label><input id="mat-r-flechas" type="checkbox" checked> Puntas de flecha</label>
   </div>
   <div id="mat-ejes" class="mat-campos" hidden>
     <div class="fila dos"><label>x desde <input id="mat-e-xdesde" type="number" step="any" value="-5"></label><label>x hasta <input id="mat-e-xhasta" type="number" step="any" value="5"></label><label>y desde <input id="mat-e-ydesde" type="number" step="any" value="-5"></label><label>y hasta <input id="mat-e-yhasta" type="number" step="any" value="5"></label></div>
-    <div class="fila dos"><label>Paso <input id="mat-e-paso" type="number" step="any" min="0" value="1"></label><label>Numerar cada (marcas) <input id="mat-e-cada" type="number" min="1" step="1" value="1"></label><label>Ancho (mm) <input id="mat-e-ancho" type="number" min="20" step="any" value="100"></label><label>Alto (mm) <input id="mat-e-alto" type="number" min="20" step="any" value="100"></label></div>
+    <div class="fila dos"><label>Paso <input id="mat-e-paso" type="number" step="any" min="0" value="1"></label><label>Numerar cada (marcas) <input id="mat-e-cada" type="number" min="1" step="1" value="2"></label><label>Ancho (mm) <input id="mat-e-ancho" type="number" min="20" step="any" value="120"></label><label>Alto (mm) <input id="mat-e-alto" type="number" min="20" step="any" value="120"></label></div>
     <label><input id="mat-e-cuadricula" type="checkbox"> Cuadrícula punteada</label>
   </div>
   <div id="mat-fraccion" class="mat-campos" hidden>
