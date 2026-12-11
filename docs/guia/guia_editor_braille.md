@@ -124,7 +124,7 @@ Lo que más se usa todos los días.
 
 Para poner cosas nuevas en la hoja. Los botones tienen nombres cortos: si pasás el mouse por encima, aparece el nombre completo.
 
-![Cinta de Insertar con los grupos Braille, Imágenes y mapas, Clave y Símbolos.](img/cinta_insertar.png)
+![Cinta de Insertar con los grupos Braille, Imágenes y mapas, Clave, Símbolos, Mapas y Matemática.](img/cinta_insertar.png)
 *Figura 8. La pestaña Insertar.*
 
 - **Cuadro braille:** un cuadro vacío. Escribí el texto en el panel de la derecha y mirá los puntos mientras escribís. En el editor también elegís la posición (X, Y en mm), la alineación y las mayúsculas.
@@ -137,6 +137,9 @@ Para poner cosas nuevas en la hoja. Los botones tienen nombres cortos: si pasás
 - **Generar clave:** arma la leyenda con una muestra de cada línea y relleno, con su nombre en braille.
 - **Mapas:** abre los mapas incluidos, el **mapa de Chubut** y el **mapa de Argentina** (con las Islas Malvinas), en hoja horizontal o vertical. **Crear página nueva** lo pone en una hoja aparte; **Agregar a esta hoja** lo suma a la hoja que estás viendo, ya elegido para que lo arrastres a su lugar.
 - **Plantillas de matemática:** en el grupo **Matemática**, inserta una **recta numérica**, unos **ejes cartesianos** o una **fracción** (círculo o rectángulo partido en partes, con las partes rellenas que elijas), con sus números en braille ya ubicados y separados del dibujo. Todo queda agrupado: se mueve como una sola pieza.
+
+![Ventana Plantillas de hoja con las plantillas incluidas: mapa de Chubut y mapa de Argentina en hoja horizontal y vertical, cada una con los botones Crear página nueva y Agregar a esta hoja.](img/dlg_mapas.png)
+*Figura. Los mapas incluidos: en una página nueva o agregados a la hoja actual.*
 
 **Signos de puntuación y matemática.** Escribilos directo en el cuadro braille, como en un procesador de texto. El programa los transcribe solo, según la signografía de la ONCE y la CBE:
 
@@ -165,7 +168,7 @@ El programa trae un mapa de la provincia del Chubut para practicar con un mapa d
 
 Orientación de la hoja, páginas nuevas y estilo del dibujo.
 
-![Cinta de Formato con los grupos Página nueva, Estilo del dibujo, Puntos y Plantillas de hoja.](img/cinta_formato.png)
+![Cinta de Formato con los grupos Orientación de esta hoja (Horizontal y Vertical), Páginas, Estilo del dibujo, Puntos y Plantillas de hoja.](img/cinta_formato.png)
 *Figura 10. La pestaña Formato.*
 
 - **Orientación de esta hoja:** **Horizontal** o **Vertical** giran la hoja que estás viendo, como en Word, **sin perder el trabajo**. Si al girarla el dibujo no entra, se achica y se acomoda solo (el braille conserva su tamaño) y el programa avisa en cuánto. [[Ctrl+Z]] lo deshace.
@@ -203,7 +206,7 @@ Herramientas principales:
 
 Cambia cómo se ve la hoja, sin cambiar lo que se imprime.
 
-![Cinta de Ver con la opacidad del fondo, la vista, marcar texto en tinta y las capas visibles.](img/cinta_ver.png)
+![Cinta de Ver con la opacidad del fondo, la vista, marcar texto en tinta, las capas visibles y el grupo Para quien no lee Braille con Fondo PDF, Texto en tinta e Imagen para comparar.](img/cinta_ver.png)
 *Figura 12. La pestaña Ver.*
 
 - **Opacidad del fondo:** aclara u oscurece el PDF para ver mejor los puntos.
@@ -215,6 +218,9 @@ Cambia cómo se ve la hoja, sin cambiar lo que se imprime.
 - **Fondo PDF:** oculta o muestra el PDF de fondo. Los puntos braille y los dibujos quedan.
 - **Texto en tinta:** escribe sobre cada cuadro braille el texto que transcribe, tal cual se generó el cuadro. Funciona también con una **disposición** importada en otro proyecto, porque cada cuadro trae su texto.
 - **Imagen para comparar:** guarda una imagen PNG de la página con dos mitades: a la izquierda el braille solo y a la derecha el braille con su texto en tinta. Si el **Fondo PDF** está visible, las dos mitades llevan el PDF debajo.
+
+![Imagen para comparar de una hoja de práctica: a la izquierda los cuadros braille solos y a la derecha los mismos cuadros con su texto en tinta escrito encima: Escuela 1, Mapa de la provincia, Biblioteca, Aula 3, Salida y Patio.](img/ver_tinta.png)
+*Figura. «Imagen para comparar»: el braille solo y el braille con su texto en tinta.*
 - **Zoom:** **−**, **+** y **Ajustar**, en la barra de arriba de la hoja.
 
 ## 11. Pestaña Impresora
