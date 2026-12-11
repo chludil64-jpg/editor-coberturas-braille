@@ -53,11 +53,20 @@
     ctx.restore();
   }
 
-  /** Imagen PNG de la página: a la izquierda el braille solo, a la derecha el braille con su texto en tinta. */
-  function exportarImagen() {
+  /** PDF de fondo de la página (si está visible en el editor), como imagen. */
+  function fondoPdf(p) {
+    if (App.ui.vista !== 'boleta' || !App.pdf || !App.pdf.id || p.pdfPagina == null) return Promise.resolve(null);
+    return new Promise(listo => { const img = new Image(); img.onload = () => listo(img); img.onerror = () => listo(null);
+      img.src = `/api/pdf/${App.pdf.id}/pagina/${p.pdfPagina}.png?dpi=150`; });
+  }
+
+  /** Imagen PNG de la página: a la izquierda el braille solo, a la derecha el braille con su texto en tinta.
+      Si el PDF de fondo está visible, va debajo en las dos mitades (con la opacidad del editor). */
+  async function exportarImagen() {
     const p = App.pagina(), calc = App.calculo();
     if (!p || !calc) return;
     if (!visibles(p).length) { App.anunciar('Esta página no tiene cuadros braille con texto para comparar.'); return; }
+    const fondo = await fondoPdf(p);
     const e = 6, M = 12 * e / 2, titulo = 70, ancho = p.ancho * e, alto = p.alto * e;
     const lienzo = document.createElement('canvas');
     lienzo.width = ancho * 2 + M * 3; lienzo.height = alto + M * 2 + titulo;
@@ -72,6 +81,7 @@
       const aPx = mm => mm * e;
       ctx.save(); ctx.translate(ox, oy);
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, ancho, alto);
+      if (fondo) { ctx.globalAlpha = App.ui.opacidad ?? 0.6; ctx.drawImage(fondo, 0, 0, ancho, alto); ctx.globalAlpha = 1; }
       ctx.strokeStyle = '#555'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, ancho - 1, alto - 1);
       ctx.setLineDash([6, 4]); ctx.strokeStyle = '#999';
       for (const c of visibles(p)) { const cc = calc.cuadros.get(c.id); if (!cc) continue; const r = Grilla.rectCuadro(c, cc); ctx.strokeRect(aPx(r.x0 - 1.2), aPx(r.y0 - 1.2), (r.x1 - r.x0 + 2.4) * e, (r.y1 - r.y0 + 2.4) * e); }
@@ -80,12 +90,13 @@
         ctx.fillStyle = color; ctx.beginPath();
         for (const pt of calc.puntos) if (pt.origen === origen) { ctx.moveTo(aPx(pt.x) + 0.75 * e, aPx(pt.y)); ctx.arc(aPx(pt.x), aPx(pt.y), 0.75 * e, 0, Math.PI * 2); }
         ctx.fill();
+        if (fondo) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
       }
       if (lado === 1) dibujarTextos(ctx, p, calc, aPx, e);
       ctx.restore();
     });
-    const archivo = `comparacion-braille-tinta-pagina-${App.ui.pagina + 1}.png`;
-    lienzo.toBlob(b => { App.descargarBlob(archivo, b); App.anunciar(`Se guardó la imagen ${archivo}: a la izquierda el braille, a la derecha el braille con su texto en tinta.`); }, 'image/png');
+    const archivo = `comparacion-braille-tinta-pagina-${App.ui.pagina + 1}${fondo ? '-con-pdf' : ''}.png`;
+    lienzo.toBlob(b => { App.descargarBlob(archivo, b); App.anunciar(`Se guardó la imagen ${archivo}: a la izquierda el braille, a la derecha el braille con su texto en tinta${fondo ? ', las dos sobre el PDF' : ', sin el PDF de fondo'}.`); }, 'image/png');
   }
 
   function marcar() {
@@ -109,7 +120,7 @@
     App.botonCinta({ id: 'btn-texto-tinta', texto: 'Texto en tinta', icono: 'type',
       titulo: 'Escribe sobre cada cuadro braille el texto que transcribe', alClic: alternarTinta }),
     App.botonCinta({ id: 'btn-exp-comparacion', texto: 'Imagen para comparar', icono: 'download',
-      titulo: 'Guarda una imagen PNG de esta página: el braille solo y, al lado, el braille con su texto en tinta', alClic: exportarImagen })
+      titulo: 'Guarda una imagen PNG de esta página: el braille solo y, al lado, el braille con su texto en tinta (con el PDF de fondo si está visible)', alClic: exportarImagen })
   ]);
   if ($('vista')) $('vista').addEventListener('change', marcar);
   marcar();
