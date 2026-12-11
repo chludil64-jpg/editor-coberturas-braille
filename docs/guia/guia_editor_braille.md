@@ -115,6 +115,8 @@ Lo que más se usa todos los días.
 - **Cortar**, **Copiar** y **Pegar** funcionan con cuadros, líneas y formas. [[Ctrl+D]] duplica.
 - **Deshacer** ([[Ctrl+Z]]) y **Rehacer** ([[Ctrl+Y]]). **Historial** lista todos los pasos y podés volver a cualquiera.
 - **Herramienta:** **Elegir y mover** ([[V]]), **Lazo magnético** ([[L]]) y **Medir** ([[M]]).
+- **Elegir varias cosas a la vez:** arrastrá un recuadro alrededor (también toma los cuadros braille que queden adentro) o hacé clic con **Mayús** apretada. Si una pieza está agrupada, por ejemplo una recta numérica con sus números braille, un clic en cualquier parte elige el grupo entero y se mueve, duplica o borra junto.
+- **Alinear** (clic derecho sobre lo elegido): cada grupo se mueve entero, sin desarmarse. Con una sola pieza elegida, se alinea con la hoja (por ejemplo, centrada).
 - **Comprobar** abre los avisos. Usalo siempre antes de imprimir.
 - **Imprimir…** abre la ventana de impresión.
 
@@ -133,11 +135,13 @@ Para poner cosas nuevas en la hoja. Los botones tienen nombres cortos: si pasás
 - **Calcar PDF…:** pasa las líneas y recuadros del PDF a puntos.
 - **Símbolos táctiles:** norte, escala, escuela, puente, río y otros. El tamaño mínimo es 6 mm.
 - **Generar clave:** arma la leyenda con una muestra de cada línea y relleno, con su nombre en braille.
+- **Plantillas de matemática:** en el grupo **Matemática**, inserta una **recta numérica**, unos **ejes cartesianos** o una **fracción** (círculo o rectángulo partido en partes, con las partes rellenas que elijas), con sus números en braille ya ubicados y separados del dibujo. Todo queda agrupado: se mueve como una sola pieza.
 
 **Signos de puntuación y matemática.** Escribilos directo en el cuadro braille, como en un procesador de texto. El programa los transcribe solo, según la signografía de la ONCE y la CBE:
 
 - Puntuación: ¿ ? ¡ ! ; : « » ( ) [ ] raya y puntos suspensivos.
-- Matemática: + − × ÷ = ≠ < > ≤ ≥ % ° √ π, potencias como `x²` y fracciones como `3/4`.
+- Matemática: + − × ÷ = ≠ < > ≤ ≥ % ° √ π, potencias como `x²`, fracciones como `3/4`, números mixtos como `2 1/2` y decimales como `3,5`.
+- Ordinales: `1.º`, `2.ª`, `3.er`.
 
 Por ejemplo, escribí `2 + 3 = 5` y, en otro renglón, `¿Cuánto es 7 × 8?`. El signo **#** no tiene signo oficial: el programa lo avisa.
 
@@ -158,15 +162,16 @@ El programa trae un mapa de la provincia del Chubut para practicar con un mapa d
 
 ## 8. Pestaña Formato
 
-Páginas nuevas y estilo del dibujo.
+Orientación de la hoja, páginas nuevas y estilo del dibujo.
 
 ![Cinta de Formato con los grupos Página nueva, Estilo del dibujo, Puntos y Plantillas de hoja.](img/cinta_formato.png)
 *Figura 10. La pestaña Formato.*
 
-- **Página nueva:** **Horizontal** o **Vertical** suman una hoja A4 en blanco.
+- **Orientación de esta hoja:** **Horizontal** o **Vertical** giran la hoja que estás viendo, como en Word, **sin perder el trabajo**. Si al girarla el dibujo no entra, se achica y se acomoda solo (el braille conserva su tamaño) y el programa avisa en cuánto. [[Ctrl+Z]] lo deshace.
+- **Página nueva:** suma una hoja A4 en blanco con la misma orientación que la actual.
 - **Estilo de línea:** continua, punteada, rayada, punto y raya. **Relleno táctil:** retícula, horizontales, diagonales o disperso (solo en formas cerradas). Elegilos antes de dibujar o cambialos después en **Propiedades**.
 - **Ralear puntos:** quita los puntos de dibujo demasiado juntos. Nunca toca el braille.
-- **Plantillas de hoja:** guardan lo que hay en la página para crear páginas nuevas con eso ya puesto.
+- **Plantillas de hoja:** guardan lo que hay en la página para crear páginas nuevas con eso ya puesto. En **Página desde plantilla** también están las **plantillas incluidas**: el **mapa de Chubut** y el **mapa de Argentina** (con las Islas Malvinas), en hoja horizontal o vertical, con sus límites en puntos listos para rotular.
 
 ## 9. Pestaña Dibujar
 
@@ -181,19 +186,15 @@ Para dibujar líneas, formas y mapas en relieve, y corregirlos. Todo se mide en 
 Herramientas principales:
 
 - **Línea, rectángulo, elipse y punto:** arrastrá de un punto a otro (el punto, un clic).
-- **Polígono:** con **Polígono regular** elegís la cantidad de **lados** (de 3 a 12: 3 es un triángulo, 6 un hexágono) y arrastrás. Mientras arrastrás ves la forma completa, los puntos que se van a imprimir y su medida. La forma siempre sale regular, centrada en la caja que arrastrás; con **Mayús** la caja se hace cuadrada. Con **Libre** vas punto por punto. Para un cuadrado o un círculo usá **Rectángulo** o **Elipse** con **Mayús**.
-
-![Dibujar con la herramienta Polígono: un hexágono y un pentágono regulares ya dibujados, y un hexágono en construcción con su medida, con el selector de forma, la cantidad de lados y la opción Contorno parejo en el panel de la derecha.](img/poligono_forma.png)
-*Figura 12. Polígono regular: se ve la forma y su medida mientras se arrastra.*
-- **Polilínea:** un clic en cada vértice; ves el trazo completo. Terminá con **Enter**, doble clic o clic derecho. **Escape** cancela.
+- Para un cuadrado o un círculo usá **Rectángulo** o **Elipse** con **Mayús**. Para un triángulo, un hexágono o una forma con medidas exactas, usá **Agregar forma por coordenadas** en el panel **Opciones de la herramienta**.
 - **Mano alzada:** dibujá como con un lápiz.
 - **Lazo magnético:** traza un mapa siguiendo los bordes de una imagen de referencia. Cada clic fija un punto; cerrá haciendo clic cerca del primero.
 - **Medir:** mide una distancia en mm. No crea nada.
 - **Corregir:** **Editar vértices**, **Borrar línea**, **Tijera** (corta en dos), **Goma** y **Unir líneas**. Todo se puede deshacer.
 
-> **Consejo:** las líneas casi rectas se enderezan solas. Con **Mayús** el ángulo salta de 15° en 15°. Para enderezar algo ya dibujado, elegilo y tocá el botón **Enderezar** en **Propiedades**. En el mismo panel podés activar **Separar el dibujo del braille** y el modo **Mapa táctil**, que deja 6 mm libres alrededor del braille.
+> **Consejo:** al mover un dibujo, avanza de a un punto de la grilla: así los puntos que borraste con la **Goma** siguen borrados. Las líneas casi rectas se enderezan solas. Con **Mayús** el ángulo salta de 15° en 15°. Para enderezar algo ya dibujado, elegilo y tocá el botón **Enderezar** en **Propiedades**. En el mismo panel podés activar **Separar el dibujo del braille** y el modo **Mapa táctil**, que deja 6 mm libres alrededor del braille.
 
-**Contorno parejo.** En círculos, elipses y polígonos está activado: reparte los puntos con la misma separación, deja un punto en cada esquina y traza círculos y elipses idénticos a su reflejo (simétricos). **Comprobar** avisa si una forma cerrada mide menos de 6 mm. Podés cambiar la separación (**Sep.**) en las opciones de la herramienta y en **Propiedades**.
+**Contorno parejo.** En círculos, elipses y formas cerradas está activado: reparte los puntos con la misma separación, deja un punto en cada esquina y traza círculos y elipses idénticos a su reflejo (simétricos). **Comprobar** avisa si una forma cerrada mide menos de 6 mm. Podés cambiar la separación (**Sep.**) en las opciones de la herramienta y en **Propiedades**.
 
 > **Nota:** en las líneas inclinadas vas a ver «escalones». No es un error: la impresora pone los puntos en una grilla fija y una diagonal no puede caer siempre justo. Por eso, para que se vea prolijo, dibujá formas grandes (de 40 a 50 mm o más) o usá rectángulos y cuadrados; **Comprobar** te avisa si una forma inclinada es chica.
 
@@ -202,11 +203,17 @@ Herramientas principales:
 Cambia cómo se ve la hoja, sin cambiar lo que se imprime.
 
 ![Cinta de Ver con la opacidad del fondo, la vista, marcar texto en tinta y las capas visibles.](img/cinta_ver.png)
-*Figura 13. La pestaña Ver.*
+*Figura 12. La pestaña Ver.*
 
 - **Opacidad del fondo:** aclara u oscurece el PDF para ver mejor los puntos.
 - **Vista:** **Puntos sobre el fondo** o **Solo puntos** (lo que se va a imprimir).
 - **Capas visibles:** referencia, dibujo, rótulos y claves. Una capa oculta **no se imprime**.
+
+**Para quien no lee braille.** Sirve para mostrarle a alguien que no conoce el sistema braille qué dice cada código:
+
+- **Fondo PDF:** oculta o muestra el PDF de fondo. Los puntos braille y los dibujos quedan.
+- **Texto en tinta:** escribe sobre cada cuadro braille el texto que transcribe, tal cual se generó el cuadro. Funciona también con una **disposición** importada en otro proyecto, porque cada cuadro trae su texto.
+- **Imagen para comparar:** guarda una imagen PNG de la página con dos mitades: a la izquierda el braille solo y a la derecha el braille con su texto en tinta. Si el **Fondo PDF** está visible, las dos mitades llevan el PDF debajo.
 - **Zoom:** **−**, **+** y **Ajustar**, en la barra de arriba de la hoja.
 
 ## 11. Pestaña Impresora
@@ -214,7 +221,7 @@ Cambia cómo se ve la hoja, sin cambiar lo que se imprime.
 Para preparar la impresora, calibrarla e imprimir.
 
 ![Cinta de Impresora con los grupos Imprimir, Configuración y Pruebas.](img/cinta_impresora.png)
-*Figura 14. La pestaña Impresora.*
+*Figura 13. La pestaña Impresora.*
 
 - **Preparar impresora:** busca la Index conectada por USB y la deja lista con lo que trae Windows. Pide permiso de administrador una sola vez. Si no tenés USB, podés usar una impresora por red (**IP de la impresora de red**).
 - **Imprimir…:** se imprime la **página que estás viendo**. Revisá los avisos, elegí el destino, elegí el modelo en **Formato** (**Index Everest-D V3** o **V4**), poné las copias y tildá la confirmación.
@@ -236,7 +243,6 @@ Con **F1** se abre la lista completa.
 | [[V]] / [[L]] / [[M]] | Elegir y mover / lazo / medir |
 | Flechas | Mover lo elegido un paso (con **Mayús**, cinco) |
 | **Supr** / **Escape** | Borrar / cancelar o soltar |
-| **Enter** | Terminar la polilínea |
 
 El programa se puede usar con teclado y lector de pantalla. La lista **Páginas y elementos** es la alternativa en texto al dibujo: ahí podés elegir, renombrar y borrar.
 
@@ -249,7 +255,7 @@ El programa se puede usar con teclado y lector de pantalla. La lista **Páginas 
 - **El braille sale corrido.** Hacé la **calibración** y revisá el **Perfil** (cómo entra la hoja). Probá siempre en papel.
 
 ![Ventana Calibración con los pasos para medir la hoja impresa y los campos de distancias.](img/dlg_calibracion.png)
-*Figura 15. La ventana de calibración.*
+*Figura 14. La ventana de calibración.*
 
 - **El braille es más ancho que la tinta.** Es normal: el braille ocupa más lugar. Abreviá el texto o partilo en renglones.
 - **El trazo no termina.** Hacé doble clic en el último punto o apretá **Enter**. **Escape** lo cancela.

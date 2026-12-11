@@ -177,6 +177,10 @@
 </li>
 <li><strong>Herramienta:</strong> <strong>Elegir y mover</strong> (<kbd>V</kbd>), <strong>Lazo magnético</strong> (<kbd>L</kbd>) y <strong>Medir</strong> (<kbd>M</kbd>).
 </li>
+<li><strong>Elegir varias cosas a la vez:</strong> arrastrá un recuadro alrededor (también toma los cuadros braille que queden adentro) o hacé clic con <strong>Mayús</strong> apretada. Si una pieza está agrupada, por ejemplo una recta numérica con sus números braille, un clic en cualquier parte elige el grupo entero y se mueve, duplica o borra junto.
+</li>
+<li><strong>Alinear</strong> (clic derecho sobre lo elegido): cada grupo se mueve entero, sin desarmarse. Con una sola pieza elegida, se alinea con la hoja (por ejemplo, centrada).
+</li>
 <li><strong>Comprobar</strong> abre los avisos. Usalo siempre antes de imprimir.
 </li>
 <li><strong>Imprimir…</strong> abre la ventana de impresión.
@@ -204,12 +208,16 @@
 </li>
 <li><strong>Generar clave:</strong> arma la leyenda con una muestra de cada línea y relleno, con su nombre en braille.
 </li>
+<li><strong>Plantillas de matemática:</strong> en el grupo <strong>Matemática</strong>, inserta una <strong>recta numérica</strong>, unos <strong>ejes cartesianos</strong> o una <strong>fracción</strong> (círculo o rectángulo partido en partes, con las partes rellenas que elijas), con sus números en braille ya ubicados y separados del dibujo. Todo queda agrupado: se mueve como una sola pieza.
+</li>
 </ul>
 <p><strong>Signos de puntuación y matemática.</strong> Escribilos directo en el cuadro braille, como en un procesador de texto. El programa los transcribe solo, según la signografía de la ONCE y la CBE:</p>
 <ul>
 <li>Puntuación: ¿ ? ¡ ! ; : « » ( ) [ ] raya y puntos suspensivos.
 </li>
-<li>Matemática: + − × ÷ = ≠ &lt; &gt; ≤ ≥ % ° √ π, potencias como <code>x²</code> y fracciones como <code>3/4</code>.
+<li>Matemática: + − × ÷ = ≠ &lt; &gt; ≤ ≥ % ° √ π, potencias como <code>x²</code>, fracciones como <code>3/4</code>, números mixtos como <code>2 1/2</code> y decimales como <code>3,5</code>.
+</li>
+<li>Ordinales: <code>1.º</code>, <code>2.ª</code>, <code>3.er</code>.
 </li>
 </ul>
 <p>Por ejemplo, escribí <code>2 + 3 = 5</code> y, en otro renglón, <code>¿Cuánto es 7 × 8?</code>. El signo <strong>#</strong> no tiene signo oficial: el programa lo avisa.</p>
@@ -234,16 +242,18 @@
 </section>
 <section class="seccion sin-salto" aria-labelledby="t-8-pestaña-formato">
 <h2 id="8-pestaña-formato"><span id="t-8-pestaña-formato">8. Pestaña Formato</span></h2>
-<p>Páginas nuevas y estilo del dibujo.</p>
+<p>Orientación de la hoja, páginas nuevas y estilo del dibujo.</p>
 <figure><img src="img/cinta_formato.png" alt="Cinta de Formato con los grupos Página nueva, Estilo del dibujo, Puntos y Plantillas de hoja." width="1400" height="119" loading="lazy"><figcaption>Figura 10. La pestaña Formato.</figcaption></figure>
 <ul>
-<li><strong>Página nueva:</strong> <strong>Horizontal</strong> o <strong>Vertical</strong> suman una hoja A4 en blanco.
+<li><strong>Orientación de esta hoja:</strong> <strong>Horizontal</strong> o <strong>Vertical</strong> giran la hoja que estás viendo, como en Word, <strong>sin perder el trabajo</strong>. Si al girarla el dibujo no entra, se achica y se acomoda solo (el braille conserva su tamaño) y el programa avisa en cuánto. <kbd>Ctrl+Z</kbd> lo deshace.
+</li>
+<li><strong>Página nueva:</strong> suma una hoja A4 en blanco con la misma orientación que la actual.
 </li>
 <li><strong>Estilo de línea:</strong> continua, punteada, rayada, punto y raya. <strong>Relleno táctil:</strong> retícula, horizontales, diagonales o disperso (solo en formas cerradas). Elegilos antes de dibujar o cambialos después en <strong>Propiedades</strong>.
 </li>
 <li><strong>Ralear puntos:</strong> quita los puntos de dibujo demasiado juntos. Nunca toca el braille.
 </li>
-<li><strong>Plantillas de hoja:</strong> guardan lo que hay en la página para crear páginas nuevas con eso ya puesto.
+<li><strong>Plantillas de hoja:</strong> guardan lo que hay en la página para crear páginas nuevas con eso ya puesto. En <strong>Página desde plantilla</strong> también están las <strong>plantillas incluidas</strong>: el <strong>mapa de Chubut</strong> y el <strong>mapa de Argentina</strong> (con las Islas Malvinas), en hoja horizontal o vertical, con sus límites en puntos listos para rotular.
 </li>
 </ul>
 </section>
@@ -261,12 +271,7 @@
 <ul>
 <li><strong>Línea, rectángulo, elipse y punto:</strong> arrastrá de un punto a otro (el punto, un clic).
 </li>
-<li><strong>Polígono:</strong> con <strong>Polígono regular</strong> elegís la cantidad de <strong>lados</strong> (de 3 a 12: 3 es un triángulo, 6 un hexágono) y arrastrás. Mientras arrastrás ves la forma completa, los puntos que se van a imprimir y su medida. La forma siempre sale regular, centrada en la caja que arrastrás; con <strong>Mayús</strong> la caja se hace cuadrada. Con <strong>Libre</strong> vas punto por punto. Para un cuadrado o un círculo usá <strong>Rectángulo</strong> o <strong>Elipse</strong> con <strong>Mayús</strong>.
-</li>
-</ul>
-<figure><img src="img/poligono_forma.png" alt="Dibujar con la herramienta Polígono: un hexágono y un pentágono regulares ya dibujados, y un hexágono en construcción con su medida, con el selector de forma, la cantidad de lados y la opción Contorno parejo en el panel de la derecha." width="1400" height="900" loading="lazy"><figcaption>Figura 12. Polígono regular: se ve la forma y su medida mientras se arrastra.</figcaption></figure>
-<ul>
-<li><strong>Polilínea:</strong> un clic en cada vértice; ves el trazo completo. Terminá con <strong>Enter</strong>, doble clic o clic derecho. <strong>Escape</strong> cancela.
+<li>Para un cuadrado o un círculo usá <strong>Rectángulo</strong> o <strong>Elipse</strong> con <strong>Mayús</strong>. Para un triángulo, un hexágono o una forma con medidas exactas, usá <strong>Agregar forma por coordenadas</strong> en el panel <strong>Opciones de la herramienta</strong>.
 </li>
 <li><strong>Mano alzada:</strong> dibujá como con un lápiz.
 </li>
@@ -277,20 +282,29 @@
 <li><strong>Corregir:</strong> <strong>Editar vértices</strong>, <strong>Borrar línea</strong>, <strong>Tijera</strong> (corta en dos), <strong>Goma</strong> y <strong>Unir líneas</strong>. Todo se puede deshacer.
 </li>
 </ul>
-<aside class="nota"><p><strong>Consejo:</strong> las líneas casi rectas se enderezan solas. Con <strong>Mayús</strong> el ángulo salta de 15° en 15°. Para enderezar algo ya dibujado, elegilo y tocá el botón <strong>Enderezar</strong> en <strong>Propiedades</strong>. En el mismo panel podés activar <strong>Separar el dibujo del braille</strong> y el modo <strong>Mapa táctil</strong>, que deja 6 mm libres alrededor del braille.</p></aside>
-<p><strong>Contorno parejo.</strong> En círculos, elipses y polígonos está activado: reparte los puntos con la misma separación, deja un punto en cada esquina y traza círculos y elipses idénticos a su reflejo (simétricos). <strong>Comprobar</strong> avisa si una forma cerrada mide menos de 6 mm. Podés cambiar la separación (<strong>Sep.</strong>) en las opciones de la herramienta y en <strong>Propiedades</strong>.</p>
+<aside class="nota"><p><strong>Consejo:</strong> al mover un dibujo, avanza de a un punto de la grilla: así los puntos que borraste con la <strong>Goma</strong> siguen borrados. Las líneas casi rectas se enderezan solas. Con <strong>Mayús</strong> el ángulo salta de 15° en 15°. Para enderezar algo ya dibujado, elegilo y tocá el botón <strong>Enderezar</strong> en <strong>Propiedades</strong>. En el mismo panel podés activar <strong>Separar el dibujo del braille</strong> y el modo <strong>Mapa táctil</strong>, que deja 6 mm libres alrededor del braille.</p></aside>
+<p><strong>Contorno parejo.</strong> En círculos, elipses y formas cerradas está activado: reparte los puntos con la misma separación, deja un punto en cada esquina y traza círculos y elipses idénticos a su reflejo (simétricos). <strong>Comprobar</strong> avisa si una forma cerrada mide menos de 6 mm. Podés cambiar la separación (<strong>Sep.</strong>) en las opciones de la herramienta y en <strong>Propiedades</strong>.</p>
 <aside class="nota"><p><strong>Nota:</strong> en las líneas inclinadas vas a ver «escalones». No es un error: la impresora pone los puntos en una grilla fija y una diagonal no puede caer siempre justo. Por eso, para que se vea prolijo, dibujá formas grandes (de 40 a 50 mm o más) o usá rectángulos y cuadrados; <strong>Comprobar</strong> te avisa si una forma inclinada es chica.</p></aside>
 </section>
 <section class="seccion sin-salto" aria-labelledby="t-10-pestaña-ver">
 <h2 id="10-pestaña-ver"><span id="t-10-pestaña-ver">10. Pestaña Ver</span></h2>
 <p>Cambia cómo se ve la hoja, sin cambiar lo que se imprime.</p>
-<figure><img src="img/cinta_ver.png" alt="Cinta de Ver con la opacidad del fondo, la vista, marcar texto en tinta y las capas visibles." width="1400" height="120" loading="lazy"><figcaption>Figura 13. La pestaña Ver.</figcaption></figure>
+<figure><img src="img/cinta_ver.png" alt="Cinta de Ver con la opacidad del fondo, la vista, marcar texto en tinta y las capas visibles." width="1400" height="120" loading="lazy"><figcaption>Figura 12. La pestaña Ver.</figcaption></figure>
 <ul>
 <li><strong>Opacidad del fondo:</strong> aclara u oscurece el PDF para ver mejor los puntos.
 </li>
 <li><strong>Vista:</strong> <strong>Puntos sobre el fondo</strong> o <strong>Solo puntos</strong> (lo que se va a imprimir).
 </li>
 <li><strong>Capas visibles:</strong> referencia, dibujo, rótulos y claves. Una capa oculta <strong>no se imprime</strong>.
+</li>
+</ul>
+<p><strong>Para quien no lee braille.</strong> Sirve para mostrarle a alguien que no conoce el sistema braille qué dice cada código:</p>
+<ul>
+<li><strong>Fondo PDF:</strong> oculta o muestra el PDF de fondo. Los puntos braille y los dibujos quedan.
+</li>
+<li><strong>Texto en tinta:</strong> escribe sobre cada cuadro braille el texto que transcribe, tal cual se generó el cuadro. Funciona también con una <strong>disposición</strong> importada en otro proyecto, porque cada cuadro trae su texto.
+</li>
+<li><strong>Imagen para comparar:</strong> guarda una imagen PNG de la página con dos mitades: a la izquierda el braille solo y a la derecha el braille con su texto en tinta. Si el <strong>Fondo PDF</strong> está visible, las dos mitades llevan el PDF debajo.
 </li>
 <li><strong>Zoom:</strong> <strong>−</strong>, <strong>+</strong> y <strong>Ajustar</strong>, en la barra de arriba de la hoja.
 </li>
@@ -299,7 +313,7 @@
 <section class="seccion" aria-labelledby="t-11-pestaña-impresora">
 <h2 id="11-pestaña-impresora"><span id="t-11-pestaña-impresora">11. Pestaña Impresora</span></h2>
 <p>Para preparar la impresora, calibrarla e imprimir.</p>
-<figure><img src="img/cinta_impresora.png" alt="Cinta de Impresora con los grupos Imprimir, Configuración y Pruebas." width="1400" height="133" loading="lazy"><figcaption>Figura 14. La pestaña Impresora.</figcaption></figure>
+<figure><img src="img/cinta_impresora.png" alt="Cinta de Impresora con los grupos Imprimir, Configuración y Pruebas." width="1400" height="133" loading="lazy"><figcaption>Figura 13. La pestaña Impresora.</figcaption></figure>
 <ul>
 <li><strong>Preparar impresora:</strong> busca la Index conectada por USB y la deja lista con lo que trae Windows. Pide permiso de administrador una sola vez. Si no tenés USB, podés usar una impresora por red (<strong>IP de la impresora de red</strong>).
 </li>
@@ -316,7 +330,7 @@
 <section class="seccion sin-salto" aria-labelledby="t-12-atajos-de-teclado">
 <h2 id="12-atajos-de-teclado"><span id="t-12-atajos-de-teclado">12. Atajos de teclado</span></h2>
 <p>Con <strong>F1</strong> se abre la lista completa.</p>
-<table><thead><tr><th scope="col">Atajo</th><th scope="col">Qué hace</th></tr></thead><tbody><tr><td><kbd>Ctrl+O</kbd> / <kbd>Ctrl+S</kbd></td><td>Abrir un PDF / guardar</td></tr><tr><td><kbd>Ctrl+P</kbd></td><td>Imprimir</td></tr><tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Deshacer / rehacer</td></tr><tr><td><kbd>Ctrl+C</kbd> / <kbd>Ctrl+X</kbd> / <kbd>Ctrl+V</kbd></td><td>Copiar / cortar / pegar</td></tr><tr><td><kbd>Ctrl+D</kbd></td><td>Duplicar</td></tr><tr><td><kbd>V</kbd> / <kbd>L</kbd> / <kbd>M</kbd></td><td>Elegir y mover / lazo / medir</td></tr><tr><td>Flechas</td><td>Mover lo elegido un paso (con <strong>Mayús</strong>, cinco)</td></tr><tr><td><strong>Supr</strong> / <strong>Escape</strong></td><td>Borrar / cancelar o soltar</td></tr><tr><td><strong>Enter</strong></td><td>Terminar la polilínea</td></tr></tbody></table>
+<table><thead><tr><th scope="col">Atajo</th><th scope="col">Qué hace</th></tr></thead><tbody><tr><td><kbd>Ctrl+O</kbd> / <kbd>Ctrl+S</kbd></td><td>Abrir un PDF / guardar</td></tr><tr><td><kbd>Ctrl+P</kbd></td><td>Imprimir</td></tr><tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Deshacer / rehacer</td></tr><tr><td><kbd>Ctrl+C</kbd> / <kbd>Ctrl+X</kbd> / <kbd>Ctrl+V</kbd></td><td>Copiar / cortar / pegar</td></tr><tr><td><kbd>Ctrl+D</kbd></td><td>Duplicar</td></tr><tr><td><kbd>V</kbd> / <kbd>L</kbd> / <kbd>M</kbd></td><td>Elegir y mover / lazo / medir</td></tr><tr><td>Flechas</td><td>Mover lo elegido un paso (con <strong>Mayús</strong>, cinco)</td></tr><tr><td><strong>Supr</strong> / <strong>Escape</strong></td><td>Borrar / cancelar o soltar</td></tr></tbody></table>
 <p>El programa se puede usar con teclado y lector de pantalla. La lista <strong>Páginas y elementos</strong> es la alternativa en texto al dibujo: ahí podés elegir, renombrar y borrar.</p>
 </section>
 <section class="seccion sin-salto" aria-labelledby="t-13-problemas-frecuentes">
@@ -333,7 +347,7 @@
 <li><strong>El braille sale corrido.</strong> Hacé la <strong>calibración</strong> y revisá el <strong>Perfil</strong> (cómo entra la hoja). Probá siempre en papel.
 </li>
 </ul>
-<figure><img src="img/dlg_calibracion.png" alt="Ventana Calibración con los pasos para medir la hoja impresa y los campos de distancias." width="720" height="519" loading="lazy"><figcaption>Figura 15. La ventana de calibración.</figcaption></figure>
+<figure><img src="img/dlg_calibracion.png" alt="Ventana Calibración con los pasos para medir la hoja impresa y los campos de distancias." width="720" height="519" loading="lazy"><figcaption>Figura 14. La ventana de calibración.</figcaption></figure>
 <ul>
 <li><strong>El braille es más ancho que la tinta.</strong> Es normal: el braille ocupa más lugar. Abreviá el texto o partilo en renglones.
 </li>
