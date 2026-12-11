@@ -209,7 +209,7 @@ Cambia cómo se ve la hoja, sin cambiar lo que se imprime.
 - **Vista:** **Puntos sobre el fondo** o **Solo puntos** (lo que se va a imprimir).
 - **Capas visibles:** referencia, dibujo, rótulos y claves. Una capa oculta **no se imprime**.
 
-**Para quien no lee braille.** Sirve para mostrarle a alguien que no conoce el sistema braille qué dice cada código:
+**Para quien no lee Braille.** Sirve para mostrarle a alguien que no conoce el sistema braille qué dice cada código:
 
 - **Fondo PDF:** oculta o muestra el PDF de fondo. Los puntos braille y los dibujos quedan.
 - **Texto en tinta:** escribe sobre cada cuadro braille el texto que transcribe, tal cual se generó el cuadro. Funciona también con una **disposición** importada en otro proyecto, porque cada cuadro trae su texto.

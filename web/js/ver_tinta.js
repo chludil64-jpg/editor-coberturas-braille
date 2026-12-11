@@ -1,4 +1,4 @@
-/* Pestaña Ver → «Para quien no lee braille»: quitar el PDF de fondo, mostrar sobre cada cuadro braille el
+/* Pestaña Ver → «Para quien no lee Braille»: quitar el PDF de fondo, mostrar sobre cada cuadro braille el
    texto en tinta que transcribe y exportar una imagen para comparar braille y tinta. Sirve también con
    una disposición importada en otro proyecto: cada cuadro trae su texto. */
 (function () {
@@ -114,7 +114,7 @@
     marcar(); App.Lienzo.dibujar();
     App.anunciar(App.ui.textoTinta ? `Texto en tinta visible sobre ${visibles(App.pagina() || {}).length} cuadro(s) braille.` : 'Texto en tinta oculto.');
   }
-  App.grupoCinta('ver', 'Para quien no lee braille', [
+  App.grupoCinta('ver', 'Para quien no lee Braille', [
     App.botonCinta({ id: 'btn-fondo-pdf', texto: 'Fondo PDF', icono: 'image',
       titulo: 'Muestra u oculta el PDF de fondo (los puntos braille y los dibujos quedan)', alClic: alternarFondo }),
     App.botonCinta({ id: 'btn-texto-tinta', texto: 'Texto en tinta', icono: 'type',
