@@ -18,3 +18,14 @@ test('una disposición importada en otro proyecto conserva el texto y su lugar e
   assert.strictEqual(cs[1].tinta, null);
   assert.notStrictEqual(cs[0].id, 'c1');
 });
+
+test('una plantilla con números braille agrupados mantiene el grupo entre dibujo y braille', () => {
+  const P = require('../web/js/plantillas.js');
+  let n = 0;
+  const pl = { formato: 'editor-braille-plantilla', version: 1, nombre: 'Recta', ancho: 297, alto: 210,
+    objetos: [{ id: 'o1', tipo: 'linea', vertices: [[0, 0], [10, 0]], grupo: 'gA' }],
+    cuadros: [{ id: 'c1', texto: '1', x: 0, y: 5, grupo: 'gA' }] };
+  const p = P.paginaDesdePlantilla(pl, pre => pre + 'n' + (++n));
+  assert.strictEqual(p.objetos[0].grupo, p.cuadros[0].grupo);
+  assert.notStrictEqual(p.cuadros[0].grupo, 'gA');
+});

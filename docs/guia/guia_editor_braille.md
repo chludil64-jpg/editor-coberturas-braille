@@ -135,6 +135,7 @@ Para poner cosas nuevas en la hoja. Los botones tienen nombres cortos: si pasás
 - **Calcar PDF…:** pasa las líneas y recuadros del PDF a puntos.
 - **Símbolos táctiles:** norte, escala, escuela, puente, río y otros. El tamaño mínimo es 6 mm.
 - **Generar clave:** arma la leyenda con una muestra de cada línea y relleno, con su nombre en braille.
+- **Mapas:** abre los mapas incluidos, el **mapa de Chubut** y el **mapa de Argentina** (con las Islas Malvinas), en hoja horizontal o vertical. **Crear página nueva** lo pone en una hoja aparte; **Agregar a esta hoja** lo suma a la hoja que estás viendo, ya elegido para que lo arrastres a su lugar.
 - **Plantillas de matemática:** en el grupo **Matemática**, inserta una **recta numérica**, unos **ejes cartesianos** o una **fracción** (círculo o rectángulo partido en partes, con las partes rellenas que elijas), con sus números en braille ya ubicados y separados del dibujo. Todo queda agrupado: se mueve como una sola pieza.
 
 **Signos de puntuación y matemática.** Escribilos directo en el cuadro braille, como en un procesador de texto. El programa los transcribe solo, según la signografía de la ONCE y la CBE:

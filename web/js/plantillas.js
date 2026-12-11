@@ -38,7 +38,11 @@
       if (o.grupo) { if (!grupos.has(o.grupo)) grupos.set(o.grupo, nuevoId('g')); o.grupo = grupos.get(o.grupo); }
       return o;
     });
-    const cuadros = copiar(p.cuadros).map(c => { c.id = nuevoId('c'); return c; });
+    const cuadros = copiar(p.cuadros).map(c => {
+      c.id = nuevoId('c');
+      if (c.grupo) { if (!grupos.has(c.grupo)) grupos.set(c.grupo, nuevoId('g')); c.grupo = grupos.get(c.grupo); }
+      return c;
+    });
     const extra = { nombre: p.nombre, cuadros, objetos, capasVisibles: copiar(p.capasVisibles || {}) };
     if (paginaVacia) return paginaVacia(p.ancho, p.alto, extra);
     return Object.assign({ ancho: p.ancho, alto: p.alto, trazos: [], pdfPagina: null }, extra);
@@ -143,14 +147,18 @@
       const b = doc.createElement('button');
       b.type = 'button'; b.textContent = 'Crear página nueva';
       b.setAttribute('aria-label', `Crear una página nueva con la plantilla incluida: ${item.nombre}`);
-      b.addEventListener('click', async () => {
+      const cargar = async hacer => {
         try {
           estado(`Cargando «${item.nombre}»…`);
-          const pl = validar(await (await fetch('plantillas/' + encodeURIComponent(item.archivo))).json());
-          crearDesde(pl);
+          hacer(validar(await (await fetch('plantillas/' + encodeURIComponent(item.archivo))).json()));
         } catch (e) { estado('No se pudo abrir la plantilla incluida: ' + e.message); }
-      });
-      li.append(t, b);
+      };
+      b.addEventListener('click', () => cargar(crearDesde));
+      const b2 = doc.createElement('button');
+      b2.type = 'button'; b2.textContent = 'Agregar a esta hoja';
+      b2.setAttribute('aria-label', `Agregar a la hoja actual: ${item.nombre}`);
+      b2.addEventListener('click', () => cargar(agregarAHoja));
+      li.append(t, b, b2);
       ul.append(li);
     }
   }
@@ -178,6 +186,24 @@
     App.Lienzo.ajustarZoom();
     dlg.close();
     App.anunciar(`Página ${App.ui.pagina + 1} creada desde la plantilla «${pl.nombre}». Control+Z la deshace.`);
+  }
+
+  /** Suma el contenido de la plantilla a la hoja actual (por ejemplo, un mapa sobre una hoja ya empezada).
+      Ids y grupos nuevos: se puede agregar dos veces sin que se mezclen. */
+  function agregarAHoja(pl) {
+    const p = App.pagina();
+    if (!p) return;
+    const nueva = paginaDesdePlantilla(pl, pre => App.nuevoId(pre), App.paginaVacia);
+    const objetos = nueva.objetos || [], cuadros = nueva.cuadros || [];
+    App.registrar('Agregar a la hoja: ' + pl.nombre);
+    p.objetos = (p.objetos || []).concat(objetos);
+    p.cuadros = (p.cuadros || []).concat(cuadros);
+    App.ui.sel = null; App.ui.seleccion = objetos.map(o => o.id); App.ui.cuadrosSel = cuadros.map(c => c.id);
+    App.cambio('objetos'); App.cambio('cuadros');
+    dlg.close();
+    const fuera = nueva.ancho > p.ancho + 1 || nueva.alto > p.alto + 1;
+    App.anunciar(`«${pl.nombre}» agregado a esta hoja y elegido: arrastralo para ubicarlo.` +
+      (fuera ? ' Está pensado para una hoja de otra orientación: puede quedar en parte fuera; achicalo desde Propiedades o girá la hoja en Formato.' : '') + ' Control+Z lo deshace.');
   }
 
   function exportar(pl) {
@@ -224,5 +250,12 @@
         titulo: 'Crea una página nueva a partir de una plantilla guardada', alClic: () => abrir('lista') })
     ]);
   }
-  App.Plantillas = { abrir };
+  if (App.grupoCinta) {
+    App.grupoCinta('insertar', 'Mapas', [
+      App.botonCinta({ id: 'btn-mapas-incluidos', texto: 'Mapas', icono: 'map',
+        titulo: 'Mapas incluidos (Chubut y Argentina con las Islas Malvinas): en una página nueva o agregados a esta hoja',
+        alClic: () => abrir('lista') })
+    ]);
+  }
+  App.Plantillas = { abrir, agregarAHoja };
 })(typeof self !== 'undefined' ? self : this);
