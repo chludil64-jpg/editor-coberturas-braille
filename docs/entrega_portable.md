@@ -8,21 +8,21 @@ Paquete listo en `dist/entrega/` (no está en git; se regenera con `herramientas
 
 | Archivo | Para qué |
 |---|---|
-| `EditorBraille-portable-2.2.1.zip` | El programa (Windows 10/11, sin instalar Python). |
+| `EditorBraille-portable-2.2.2.zip` | El programa (Windows 10/11, sin instalar Python). |
 | `version.json` | Lo que consulta el botón «Actualizar». Ya trae la URL real del zip. |
 | `pagina_descarga.md` | Texto listo para la página (requisitos, pasos, SmartScreen, licencia). |
 | `entrega_portable.md` | Este documento. |
 
-- Versión: **2.2.1**
-- Tamaño: 52.787.333 bytes (50,4 MB)
-- SHA256: `1dcf0be8525bc478245b3b0a77acb7fed54066632814d03b65c062ebd60649d2`
+- Versión: **2.2.2**
+- Tamaño: 52.830.541 bytes (50,4 MB)
+- SHA256: `5c97bd014122bb9f05015db440239b0c8b43ac27c5d2095a15d29dc850231f83`
 - Código fuente (MIT): https://github.com/chludil64-jpg/editor-coberturas-braille
 
 ## Dónde se publica
 
 - Página de descarga: https://www.ciencia.chubut.gov.ar/app-inclusion/editor-braille/
 - Carpeta de estáticos: `https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/`
-  - `EditorBraille-portable-2.2.1.zip`
+  - `EditorBraille-portable-2.2.2.zip`
   - `version.json` (dirección fija: `https://www.ciencia.chubut.gov.ar/static/app_inclusion_uploads/2026/editor-braille/version.json`)
 
 ## Pasos de integración en el sitio
