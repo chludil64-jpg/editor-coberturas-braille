@@ -479,13 +479,48 @@
     [p.ancho, p.alto] = [p.alto, p.ancho];
     const ahora = p.ancho > p.alto ? 'horizontal' : 'vertical';
     p.nombre = !p.nombre ? 'Hoja A4 ' + ahora : p.nombre.replace(/(hoja (?:A4 )?)(horizontal|vertical)/i, (m, ini) => ini + ahora);
-    const fuera = (p.objetos || []).filter(o => { if (o.oculto) return false; const b = Objetos.caja(o); return b.x1 > p.ancho + 0.01 || b.y1 > p.alto + 0.01; }).length
-      + (p.cuadros || []).filter(c => c.x > p.ancho || c.y > p.alto).length;
+    const r = acomodarEnHoja(p);
     App.cambio('pagina');
     App.Lienzo.ajustarZoom();
-    App.anunciar(`Hoja girada: pasó de ${antes} a ${ahora} (${p.ancho} × ${p.alto} mm).` + (fuera ? ` Atención: ${fuera} elemento(s) quedan total o parcialmente fuera de la hoja; movelos o volvé a girarla. Control+Z deshace.` : ' Control+Z deshace.'));
+    App.anunciar(`Hoja ${ahora} (${p.ancho} × ${p.alto} mm); antes era ${antes}. ` + (r ? `Para que todo entre, el dibujo se achicó al ${Math.round(r * 100)} % y se acomodó en la hoja; el braille conserva su tamaño. ` : 'Todo quedó en su lugar. ') + 'Control+Z deshace.');
+  }
+  /** Si al girar la hoja algo queda fuera, achica el dibujo (manteniendo la proporción) y lo ubica desde el
+      margen; los cuadros braille se reubican en proporción pero no cambian de tamaño. Devuelve la escala, o 0. */
+  function acomodarEnHoja(p) {
+    const vis = (p.objetos || []).filter(o => !o.oculto && o.tipo !== 'referencia');
+    const calc = App.calculo(), cajasC = (p.cuadros || []).map(c => { const cc = calc && calc.cuadros.get(c.id); return cc ? Grilla.rectCuadro(c, cc) : { x0: c.x, y0: c.y, x1: c.x, y1: c.y }; });
+    const cajas = vis.map(o => Objetos.caja(o)).concat(cajasC);
+    if (!cajas.length) return 0;
+    const b = { x0: Math.min(...cajas.map(q => q.x0)), y0: Math.min(...cajas.map(q => q.y0)), x1: Math.max(...cajas.map(q => q.x1)), y1: Math.max(...cajas.map(q => q.y1)) };
+    if (b.x1 <= p.ancho + 0.01 && b.y1 <= p.alto + 0.01 && b.x0 >= -0.01 && b.y0 >= -0.01) return 0;
+    const margen = 10, s = Math.min(1, (p.ancho - 2 * margen) / (b.x1 - b.x0), (p.alto - 2 * margen) / (b.y1 - b.y0));
+    const [px, py] = Objetos.pasos(App.medidas()), r3 = v => Math.round(v * 1000) / 1000;
+    // Esquina de destino sobre la grilla, para no correr los puntos borrados.
+    const dx = r3(Math.round((margen - b.x0 * s) / px) * px), dy = r3(Math.round((margen - b.y0 * s) / py) * py);
+    const llevar = (x, y) => [r3(x * s + dx), r3(y * s + dy)];
+    p.objetos = (p.objetos || []).map(o => { if (o.tipo === 'referencia') return o; const n = s < 1 ? Objetos.escalar(o, s, s, [0, 0]) : o; return Objetos.mover(n, dx, dy); });
+    for (const c of p.cuadros || []) { const q = llevar(c.x, c.y); c.x = q[0]; c.y = q[1]; c.alineacion = 'libre'; }
+    return s < 1 ? s : 1;
+  }
+  /** Pone la hoja actual en la orientación pedida (como «Orientación» en Word): no crea otra página. */
+  function orientar(cual) {
+    const p = App.pagina(), es = p.ancho > p.alto ? 'horizontal' : 'vertical';
+    if (es === cual) { App.anunciar(`La hoja ya está ${cual}.`); return; }
+    girarHoja();
+  }
+  function marcarOrientacion() {
+    const p = App.pagina(); if (!p) return;
+    const h = p.ancho > p.alto;
+    $('btn-orient-horizontal').setAttribute('aria-pressed', String(h));
+    $('btn-orient-vertical').setAttribute('aria-pressed', String(!h));
   }
   $('btn-girar-hoja').addEventListener('click', girarHoja);
+  $('btn-orient-horizontal').addEventListener('click', () => orientar('horizontal'));
+  $('btn-orient-vertical').addEventListener('click', () => orientar('vertical'));
+  $('btn-pagina-nueva').addEventListener('click', () => { const p = App.pagina(), h = !p || p.ancho > p.alto;
+    nuevaPagina(h ? 297 : 210, h ? 210 : 297, h ? 'Hoja A4 horizontal' : 'Hoja A4 vertical'); });
+  if (App.alCambiar) App.alCambiar(marcarOrientacion);
+  marcarOrientacion();
 
   $('btn-deshacer').addEventListener('click', () => App.deshacer());
   $('btn-rehacer').addEventListener('click', () => App.rehacer());

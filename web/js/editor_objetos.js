@@ -63,21 +63,34 @@
     }
     App.cambio('objetos'); if(cs.length)App.cambio('cuadros'); App.anunciar(`Operación ${accion} aplicada a ${ids.length} elementos${cs.length?` y ${cs.length} cuadro(s) braille`:''}.`);
   }
+  /* Alinear y distribuir trabajan con piezas: un grupo (por ejemplo una fracción con sus números braille) se
+     mueve entero, sin desarmarse. Con una sola pieza elegida, se alinea con la hoja. */
   function alinear(tipo) {
-    const a=elegidos().map(buscar).filter(o=>o&&!o.bloqueado); if(a.length<2) return;
-    App.registrar('Alinear: '+tipo); const b=a.map(O.caja);
+    const a=elegidos().map(buscar).filter(o=>o&&!o.bloqueado); if(!a.length) return;
+    const piezas=[...a.reduce((m,o)=>{const k=o.grupo||o.id;if(!m.has(k))m.set(k,[]);m.get(k).push(o);return m;},new Map()).values()];
+    const cajaDe=lista=>{const b=lista.map(O.caja);return {x0:Math.min(...b.map(r=>r.x0)),y0:Math.min(...b.map(r=>r.y0)),x1:Math.max(...b.map(r=>r.x1)),y1:Math.max(...b.map(r=>r.y1))};};
+    const b=piezas.map(cajaDe), conHoja=piezas.length<2;
+    if(conHoja&&tipo.startsWith('distribuir')){App.anunciar('Para distribuir hacen falta tres o más piezas elegidas.');return;}
+    App.registrar('Alinear: '+tipo);
     const horizontal=!['arriba','medio','abajo','distribuir-v'].includes(tipo),c0=horizontal?'x0':'y0',c1=horizontal?'x1':'y1';
-    const min=Math.min(...b.map(r=>r[c0])),max=Math.max(...b.map(r=>r[c1]));
+    const p=App.pagina(), min=conHoja?0:Math.min(...b.map(r=>r[c0])), max=conHoja?(horizontal?p.ancho:p.alto):Math.max(...b.map(r=>r[c1]));
+    const [px,py]=O.pasos(App.medidas()), paso=horizontal?px:py;
+    // Se mueve de a pasos de grilla: así los puntos borrados de cada pieza siguen borrados.
+    const aGrillaD=d=>Math.round(Math.round(d/paso)*paso*1000)/1000;
+    const moverPieza=(lista,d)=>{d=aGrillaD(d);if(!d)return;const dx=horizontal?d:0,dy=horizontal?0:d;
+      lista.forEach(o=>reemplazar(o.id,O.mover(o,dx,dy)));
+      for(const id of cuadrosDeGrupos(lista.map(o=>o.id))){const c=cuadrosPag().find(q=>q.id===id);if(c&&!c.bloqueado){c.x=Math.round((c.x+dx)*1000)/1000;c.y=Math.round((c.y+dy)*1000)/1000;c.alineacion='libre';}}};
     if(tipo.startsWith('distribuir')) {
-      const lista=a.map((o,i)=>({o,r:b[i]})).sort((u,v)=>u.r[c0]-v.r[c0]);
-      const espacio=(max-min-lista.reduce((s,q)=>s+q.r[c1]-q.r[c0],0))/(lista.length-1), pos={v:min};
-      lista.forEach(q=>{reemplazar(q.o.id,O.mover(q.o,horizontal?pos.v-q.r.x0:0,horizontal?0:pos.v-q.r.y0));pos.v+=q.r[c1]-q.r[c0]+espacio;});
-    } else a.forEach((o,i)=>{const r=b[i];let d=0;
+      const lista=piezas.map((q,i)=>({q,r:b[i]})).sort((u,v)=>u.r[c0]-v.r[c0]);
+      const espacio=(max-min-lista.reduce((s,q)=>s+q.r[c1]-q.r[c0],0))/(lista.length-1);let pos=min;
+      lista.forEach(q=>{moverPieza(q.q,pos-q.r[c0]);pos+=q.r[c1]-q.r[c0]+espacio;});
+    } else piezas.forEach((q,i)=>{const r=b[i];let d=0;
       if(['izquierda','arriba'].includes(tipo)) d=min-r[c0];
       else if(['derecha','abajo'].includes(tipo)) d=max-r[c1];
       else d=(min+max)/2-(r[c0]+r[c1])/2;
-      reemplazar(o.id,O.mover(o,horizontal?d:0,horizontal?0:d)); });
-    App.cambio('objetos');App.anunciar(`Selección alineada: ${tipo}.`);
+      moverPieza(q,d); });
+    App.cambio('objetos');App.cambio('cuadros');
+    App.anunciar(conHoja?`Pieza alineada con la hoja: ${tipo}.`:`${piezas.length} piezas alineadas: ${tipo}. Cada grupo se movió entero.`);
   }
   document.querySelectorAll('[data-accion]').forEach(b=>b.addEventListener('click',()=>operar(b.dataset.accion)));
   document.querySelectorAll('[data-alinear]').forEach(b=>b.addEventListener('click',()=>alinear(b.dataset.alinear)));

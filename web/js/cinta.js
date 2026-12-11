@@ -34,8 +34,8 @@
       ['Imágenes y mapas', ['btn-imagen', 'btn-svg', 'btn-vectorizar', 'btn-calcar']]
     ]],
     ['formato', 'Formato', [
-      ['Página nueva', ['btn-nueva-horizontal', 'btn-nueva-vertical']],
-      ['Hoja actual', ['btn-girar-hoja']]
+      ['Orientación de esta hoja', ['btn-orient-horizontal', 'btn-orient-vertical']],
+      ['Páginas', ['btn-pagina-nueva']]
     ]],
     ['dibujar', 'Dibujar', [
       ['Elegir', ['@seleccionar']],
@@ -152,7 +152,7 @@
   // Rótulos cortos en la cinta; el nombre completo queda para el lector de pantalla y la ayuda emergente.
   const CORTOS = {
     'btn-nuevo-proyecto': 'Nuevo', 'btn-abrir-proyecto': 'Abrir', 'btn-guardar-proyecto': 'Guardar',
-    'btn-guardar-como': 'Guardar como', 'btn-recuperar-copia': 'Recuperar copia', 'btn-abrir-pdf': 'Abrir PDF', 'btn-abrir-ejemplo': 'Ejemplo', 'btn-nueva-horizontal': 'Horizontal', 'btn-girar-hoja': 'Girar hoja',
+    'btn-guardar-como': 'Guardar como', 'btn-recuperar-copia': 'Recuperar copia', 'btn-abrir-pdf': 'Abrir PDF', 'btn-abrir-ejemplo': 'Ejemplo', 'btn-nueva-horizontal': 'Horizontal', 'btn-girar-hoja': 'Girar hoja', 'btn-orient-horizontal': 'Horizontal', 'btn-orient-vertical': 'Vertical', 'btn-pagina-nueva': 'Página nueva',
     'btn-nueva-vertical': 'Vertical', 'btn-exportar-disposicion': 'Disposición', 'btn-importar-disposicion': 'Disposición',
     'btn-exp-pdf': 'PDF 1:1', 'btn-exp-prn': '.prn', 'btn-exp-ibe': '.ibe', 'btn-abrir-ibe': 'Abrir .ibe', 'btn-salir': 'Cerrar'
   };
