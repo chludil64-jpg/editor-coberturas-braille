@@ -177,6 +177,34 @@
     ctx.textBaseline = 'alphabetic';
   }
 
+  /* «Texto en tinta»: escribe sobre cada cuadro braille el texto que transcribe, en el lugar del texto
+     impreso que cubre (o sobre el propio cuadro si se creó a mano). Es para quien no lee braille. */
+  function dibujarTextoTinta(p, calc) {
+    const e = escala();
+    ctx.save();
+    ctx.setLineDash([]); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (const c of p.cuadros || []) {
+      if (c.oculto || p.capasVisibles && p.capasVisibles[c.capa || 'rotulos'] === false) continue;
+      const texto = String(c.texto || '').trim();
+      const cc = calc.cuadros.get(c.id);
+      if (!texto || !cc) continue;
+      const r = c.tinta || Grilla.rectCuadro(c, cc);
+      const lineas = texto.split(/\r?\n/);
+      const ancho = Math.max(8, (r.x1 - r.x0) * e), alto = Math.max(10, (r.y1 - r.y0) * e);
+      let fuente = Math.max(9, Math.min(alto / lineas.length * 0.85, 40));
+      ctx.font = `600 ${fuente}px system-ui, sans-serif`;
+      const ancho0 = Math.max(...lineas.map(l => ctx.measureText(l).width));
+      if (ancho0 > ancho) { fuente = Math.max(9, fuente * ancho / ancho0); ctx.font = `600 ${fuente}px system-ui, sans-serif`; }
+      const anchoT = Math.max(...lineas.map(l => ctx.measureText(l).width)), altoT = fuente * 1.15 * lineas.length;
+      const x = aPx(r.x0), y = aPx((r.y0 + r.y1) / 2) - altoT / 2;
+      ctx.fillStyle = 'rgba(255, 252, 235, 0.88)';
+      ctx.fillRect(x - 3, y - 2, anchoT + 6, altoT + 4);
+      ctx.strokeStyle = '#0e6b6b'; ctx.lineWidth = 1; ctx.strokeRect(x - 3, y - 2, anchoT + 6, altoT + 4);
+      ctx.fillStyle = '#123c3c';
+      lineas.forEach((l, i) => ctx.fillText(l, x, y + fuente * 1.15 * (i + 0.5)));
+    }
+    ctx.restore();
+  }
   function dibujar() {
     const p = App.pagina();
     if (!p) return;
@@ -271,6 +299,7 @@
       }
       ctx.fill();
     }
+    if (App.ui.textoTinta) dibujarTextoTinta(p, calc);
     const cv = contornoVivo();
     if (cv && cv.v.length) {
       ctx.save(); ctx.strokeStyle = '#a32600'; ctx.lineWidth = 1.5; ctx.setLineDash([]); ctx.lineJoin = 'round';
