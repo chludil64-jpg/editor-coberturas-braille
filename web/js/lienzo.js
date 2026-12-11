@@ -271,6 +271,7 @@
       }
       ctx.fill();
     }
+    if (App.ui.textoTinta && App.VerTinta) App.VerTinta.dibujarTextos(ctx, p, calc, aPx, escala());
     const cv = contornoVivo();
     if (cv && cv.v.length) {
       ctx.save(); ctx.strokeStyle = '#a32600'; ctx.lineWidth = 1.5; ctx.setLineDash([]); ctx.lineJoin = 'round';
